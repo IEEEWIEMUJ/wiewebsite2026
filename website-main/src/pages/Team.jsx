@@ -1,12 +1,12 @@
-import React, { useRef, useState, useEffect } from "react";
-import { FaInstagram, FaLinkedin, FaGithub, FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
 import TeamIntro from "../components/TeamIntro";
-
-gsap.registerPlugin(ScrollTrigger);
+import DepartmentCarousel from "../components/team/DepartmentCarousel";
+import ExecutiveCard from "../components/team/ExecutiveCard";
+import SocialLinks from "../components/team/SocialLinks";
+import { hoverLight } from "../components/hoverLight";
+import { thumbSrc } from "../components/team/teamPhotos";
 
 // Advisory data
 
@@ -77,7 +77,7 @@ const executiveCommittee = [
     "img": "/teams/EC/vaibhav_kumar.webp",
     "instagram": "https://www.instagram.com/vbv.kr/",
     "linkedin": "https://www.linkedin.com/in/vaibhav-kumar-b8817038a/",
-    "github": ""
+    "github": "https://github.com/vbvkr"
   }
 ];
 const coreDepartments = [
@@ -627,131 +627,26 @@ const cardVariants = {
 
 // Base Static Card Component (used for Faculty/Advisory)
 const TeamCard = ({ member }) => {
-  const { name, designation, img, instagram, linkedin, github } = member;
+  const { name, designation, img } = member;
   return (
     <motion.div
       variants={cardVariants}
-      className="bg-gradient-to-b from-[#181132] to-[#0e091f] hover:from-[#1f163c] hover:to-[#160f29] border border-fuchsia-500/10 hover:border-fuchsia-500/60 rounded-3xl p-6 relative overflow-hidden group transition-all duration-300 ease-out shadow-lg hover:shadow-[0_0_20px_rgba(217,70,239,0.2)] hover:scale-[1.02] w-full max-w-xs"
+      className="bg-gradient-to-b from-[#2a0d50] to-[#1a0636] border border-[#e0c8ff]/15 hover:border-[#e0c8ff]/40 rounded-3xl p-6 w-full max-w-xs transition-colors duration-300"
     >
-      {/* High-tech Corner Accents */}
-      <div className="absolute top-0 left-0 w-5 h-5 border-t-[3px] border-l-[3px] border-fuchsia-500/0 group-hover:border-fuchsia-500/100 transition-all duration-300 rounded-tl-3xl pointer-events-none" />
-      <div className="absolute top-0 right-0 w-5 h-5 border-t-[3px] border-r-[3px] border-fuchsia-500/0 group-hover:border-fuchsia-500/100 transition-all duration-300 rounded-tr-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-5 h-5 border-b-[3px] border-l-[3px] border-fuchsia-500/0 group-hover:border-fuchsia-500/100 transition-all duration-300 rounded-bl-3xl pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-5 h-5 border-b-[3px] border-r-[3px] border-fuchsia-500/0 group-hover:border-fuchsia-500/100 transition-all duration-300 rounded-br-3xl pointer-events-none" />
-
-      <img
-        src={img}
-        alt={name}
-        className="relative z-10 w-full h-80 object-cover object-[center_20%] md:object-center rounded-2xl border border-purple-500/30 mb-4 transition-transform duration-300 group-hover:scale-105 group-hover:border-purple-400 filter-none grayscale-0 saturate-100 contrast-100"
-      />
+      <div className="tm-photo relative h-80 rounded-2xl overflow-hidden mb-4" {...hoverLight}>
+        <img
+          src={thumbSrc(img)}
+          alt={name}
+          loading="lazy"
+          decoding="async"
+          className="w-full h-full object-cover object-[center_20%] md:object-center"
+        />
+        <span className="tm-light" />
+      </div>
       <h3 className="relative z-10 text-xl font-semibold text-purple-100 mb-1 text-center">{name}</h3>
       <p className="relative z-10 text-purple-400 text-sm mb-4 text-center">{designation}</p>
-      <div className="relative z-10 flex justify-center gap-5 text-xl text-purple-300">
-        {instagram && <a href={instagram} target="_blank" rel="noopener noreferrer"><FaInstagram className="hover:text-pink-500 transition" /></a>}
-        {linkedin && <a href={linkedin} target="_blank" rel="noopener noreferrer"><FaLinkedin className="hover:text-blue-500 transition" /></a>}
-        {github && <a href={github} target="_blank" rel="noopener noreferrer"><FaGithub className="hover:text-white transition" /></a>}
-      </div>
+      <SocialLinks member={member} />
     </motion.div>
-  );
-};
-
-// Filtered Core Card Component
-const CoreCard = ({ member, isCarousel }) => {
-  const { name, designation, img, instagram, linkedin, github } = member;
-  return (
-    <div className={`bg-white/5 border border-white/10 backdrop-blur-md rounded-2xl p-5 shadow-lg transition-all duration-300 w-full h-full group hover:bg-white/10 hover:shadow-[0_0_20px_rgba(168,85,247,0.4)] hover:border-purple-500/50 ${!isCarousel ? 'hover:-translate-y-2' : ''}`}>
-      <img
-        src={img}
-        alt={name}
-        className={`w-full h-64 object-cover object-[center_20%] ${name === 'Aum Lenka' ? 'md:object-[center_20%]' : 'md:object-center'} rounded-xl border border-gray-600 mb-4 transition-all duration-300 filter-none grayscale-0 saturate-100 contrast-100 group-hover:border-purple-400`}
-      />
-      <h3 className="text-lg font-semibold text-purple-100 mb-1 text-center">{name}</h3>
-      <p className="text-purple-300 text-xs mb-4 text-center">{designation}</p>
-      <div className="flex justify-center gap-4 text-lg text-purple-400/80 group-hover:text-purple-300">
-        {instagram && <a href={instagram} target="_blank" rel="noopener noreferrer"><FaInstagram className="hover:text-pink-400 transition" /></a>}
-        {linkedin && <a href={linkedin} target="_blank" rel="noopener noreferrer"><FaLinkedin className="hover:text-blue-400 transition" /></a>}
-        {github && <a href={github} target="_blank" rel="noopener noreferrer"><FaGithub className="hover:text-white transition" /></a>}
-      </div>
-    </div>
-  );
-};
-
-const ExecutiveCard = ({ member, innerRef, textRef }) => {
-  return (
-    <div
-      className="relative w-full flex-shrink-0 md:flex-1 md:max-w-[160px] lg:max-w-[170px] h-[380px] group perspective-[1500px]"
-    >
-      <div
-        ref={innerRef}
-        className="w-full h-full absolute inset-0 [transform-style:preserve-3d] rounded-xl shadow-[0_0_10px_rgba(217,70,239,0.15)] group-hover:shadow-[0_0_25px_rgba(217,70,239,0.5)] group-hover:-translate-y-1 transition-shadow duration-500"
-      >
-        {/* Front Face (Unrevealed) */}
-        <div className="absolute inset-0 w-full h-full [backface-visibility:hidden] [-webkit-backface-visibility:hidden] rounded-xl">
-          <div className="absolute inset-0 p-4 flex flex-col items-center justify-center w-full h-full border-[1px] border-fuchsia-500/30 group-hover:border-fuchsia-500/60 transition-colors duration-500 rounded-xl overflow-hidden">
-            {/* Outer Frame Corners */}
-            <div className="absolute inset-0 pointer-events-none z-30 rounded-xl">
-              <div className="absolute top-0 left-0 w-4 h-4 border-t-[2px] border-l-[2px] border-fuchsia-500/40 opacity-70 group-hover:border-fuchsia-400 group-hover:opacity-100 transition-all duration-500 rounded-tl-xl"></div>
-              <div className="absolute top-0 right-0 w-4 h-4 border-t-[2px] border-r-[2px] border-fuchsia-500/40 opacity-70 group-hover:border-fuchsia-400 group-hover:opacity-100 transition-all duration-500 rounded-tr-xl"></div>
-              <div className="absolute bottom-0 left-0 w-4 h-4 border-b-[2px] border-l-[2px] border-fuchsia-500/40 opacity-70 group-hover:border-fuchsia-400 group-hover:opacity-100 transition-all duration-500 rounded-bl-xl"></div>
-              <div className="absolute bottom-0 right-0 w-4 h-4 border-b-[2px] border-r-[2px] border-fuchsia-500/40 opacity-70 group-hover:border-fuchsia-400 group-hover:opacity-100 transition-all duration-500 rounded-br-xl"></div>
-            </div>
-
-            <div className="absolute inset-0 bg-[linear-gradient(45deg,transparent_25%,rgba(217,70,239,0.05)_50%,transparent_75%)] bg-[length:250%_250%] animate-[shimmer_3s_infinite]"></div>
-            <h3 className="hidden md:block font-mono tracking-[0.1em] text-fuchsia-400/80 text-xs md:text-[13px] text-center uppercase relative z-10 break-words w-full px-2">
-              {member.designation}
-            </h3>
-          </div>
-        </div>
-
-        {/* Back Face (Revealed) */}
-        <div className="absolute inset-0 w-full h-full [backface-visibility:hidden] [-webkit-backface-visibility:hidden] [transform:rotateY(180deg)] rounded-xl">
-          <div className="absolute inset-0 w-full h-full bg-[#070312] border-[1px] border-fuchsia-500/60 rounded-xl overflow-hidden shadow-[0_0_15px_rgba(217,70,239,0.25)]">
-            {/* Full Background Portrait */}
-            <div
-              className="absolute inset-0 w-full h-full"
-              style={{
-                scale: member.name === "Sarath Mohanraj" ? "1.15" :
-                  member.name === "Akshat Raheja" ? "1.2" :
-                    member.name === "Vaibhav Kumar" ? "1.0" : undefined,
-              }}
-            >
-              <img
-                src={member.img}
-                alt={member.name}
-                loading="eager"
-                decoding="async"
-                className="w-full h-full object-cover object-[center_20%] md:object-center transition-transform duration-700 hover:scale-100"
-              />
-            </div>
-
-            {/* Outer Frame Corners (Float on top) */}
-            <div className="absolute inset-0 pointer-events-none z-30 rounded-xl">
-              <div className="absolute top-0 left-0 w-4 h-4 border-t-[2px] border-l-[2px] border-fuchsia-400 opacity-100 rounded-tl-xl"></div>
-              <div className="absolute top-0 right-0 w-4 h-4 border-t-[2px] border-r-[2px] border-fuchsia-400 opacity-100 rounded-tr-xl"></div>
-              <div className="absolute bottom-0 left-0 w-4 h-4 border-b-[2px] border-l-[2px] border-fuchsia-400 opacity-100 rounded-bl-xl"></div>
-              <div className="absolute bottom-0 right-0 w-4 h-4 border-b-[2px] border-r-[2px] border-fuchsia-400 opacity-100 rounded-br-xl"></div>
-            </div>
-
-            {/* Dark Vignette Base */}
-            <div className="absolute bottom-0 left-0 w-full h-[45%] bg-gradient-to-t from-[#0d0221] via-[#0d0221]/90 to-transparent pointer-events-none z-10"></div>
-
-            {/* Text/Footer Section */}
-            <div className="absolute bottom-0 inset-x-0 w-full flex flex-col justify-end items-center pb-4 px-3 md:px-4 pointer-events-none z-20">
-              <div ref={textRef} className="opacity-0 translate-y-4 pointer-events-auto flex flex-col items-center text-center w-full">
-                <h3 className="text-[13px] md:text-sm font-bold text-white drop-shadow-[0_2px_3px_rgba(0,0,0,0.95)] mb-1 whitespace-normal break-words leading-tight">{member.name}</h3>
-                <p className="text-fuchsia-400 drop-shadow-[0_2px_3px_rgba(0,0,0,0.95)] text-[10px] md:text-[11px] font-mono tracking-wider mb-2 whitespace-normal break-words leading-tight">{member.designation}</p>
-
-                <div className="flex gap-3 text-purple-200 drop-shadow-[0_2px_3px_rgba(0,0,0,0.95)] mt-1">
-                  {member.instagram && <a href={member.instagram} onClick={(e) => e.stopPropagation()} target="_blank" rel="noopener noreferrer" className="hover:text-white hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] transition-all"><FaInstagram size={15} /></a>}
-                  {member.linkedin && <a href={member.linkedin} onClick={(e) => e.stopPropagation()} target="_blank" rel="noopener noreferrer" className="hover:text-white hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] transition-all"><FaLinkedin size={15} /></a>}
-                  {member.github && <a href={member.github} onClick={(e) => e.stopPropagation()} target="_blank" rel="noopener noreferrer" className="hover:text-white hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] transition-all"><FaGithub size={15} /></a>}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
   );
 };
 
@@ -761,18 +656,11 @@ export default function Team() {
   const cardInnerRefs = useRef([]);
   const cardTextRefs = useRef([]);
 
-  useGSAP(() => {
-    if (!introComplete) return;
+  useEffect(() => {
+    if (!introComplete) return undefined;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: execSectionRef.current,
-        start: "top center",
-        end: "bottom center",
-        toggleActions: "play reverse play reverse",
-      }
-    });
+    const tl = gsap.timeline({ paused: true });
 
     if (prefersReducedMotion) {
       tl.to(cardInnerRefs.current, { rotationY: 180, duration: 0.1 }, 0);
@@ -795,250 +683,18 @@ export default function Team() {
         overwrite: "auto"
       }, 0.2);
     }
-  }, { scope: execSectionRef, dependencies: [introComplete] });
 
-  const DepartmentCarousel = ({ dept }) => {
-    const initialMembers = dept.members;
-    // Pad array if fewer than 7 members to create a safe off-screen buffer runway
-    const members = initialMembers.length < 7
-      ? [...initialMembers, ...initialMembers.map((m, i) => ({ ...m, id: m.id + "_pad" + i }))]
-      : initialMembers;
-
-    const n = members.length;
-    const isFallback = initialMembers.length < 4;
-
-    const containerRef = useRef(null);
-    const cardsRef = useRef([]);
-
-    useGSAP(() => {
-      if (isFallback) return;
-
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (prefersReducedMotion) return;
-
-      let currentIndex = 0;
-      let timer;
-      let isPaused = false;
-      let isVisible = false;
-      let isMobile = window.innerWidth < 768;
-
-      const getPosition = (dist, isMob) => {
-        if (isMob) {
-          // Mobile fallback (1 card crossfade)
-          if (dist === 0) return { x: 0, scale: 1, rotateY: 0, opacity: 1, zIndex: 30, isBack: false, transformOrigin: "center center" };
-          return { x: 0, scale: 1, rotateY: 0, opacity: 0, zIndex: 0, isBack: false, transformOrigin: "center center" };
-        } else {
-          // Desktop 3D Sliding Window
-          if (dist === 0) return { x: -280, scale: 1, rotateY: 0, opacity: 1, zIndex: 20, isBack: false, transformOrigin: "center center" }; // left
-          if (dist === 1) return { x: 0, scale: 1.1, rotateY: 0, opacity: 1, zIndex: 30, isBack: false, transformOrigin: "center center" }; // center
-          if (dist === 2) return { x: 280, scale: 1, rotateY: 0, opacity: 1, zIndex: 20, isBack: false, transformOrigin: "center center" }; // right
-          if (dist === 3) return { x: 540, scale: 0.8, rotateY: 30, opacity: 0.85, zIndex: 10, isBack: true, transformOrigin: "left center" }; // edgeRight
-          if (dist === n - 1) return { x: -540, scale: 0.8, rotateY: -30, opacity: 0.85, zIndex: 10, isBack: true, transformOrigin: "right center" }; // edgeLeft
-          return { x: 750, scale: 0.8, rotateY: 30, opacity: 0, zIndex: 0, isBack: true, transformOrigin: "left center" }; // hidden right queue
-        }
-      };
-
-      const updateLayout = (immediate = false) => {
-        cardsRef.current.forEach((card, i) => {
-          if (!card) return;
-          const dist = (i - currentIndex + n) % n;
-          const pos = getPosition(dist, isMobile);
-
-          if (immediate) {
-            gsap.set(card, {
-              x: pos.x,
-              scale: pos.scale,
-              opacity: pos.opacity,
-              zIndex: pos.zIndex,
-              rotateY: pos.rotateY,
-              transformOrigin: pos.transformOrigin
-            });
-            const inner = card.querySelector('.carousel-inner');
-            if (inner) gsap.set(inner, { rotationY: pos.isBack ? 180 : 0 });
-          } else {
-            const oldDist = (i - ((currentIndex - 1 + n) % n) + n) % n;
-            if (!isMobile && oldDist === n - 1 && dist !== 0) {
-              // Animate old edgeLeft offscreen to the left
-              const tl = gsap.timeline();
-              tl.to(card, { x: -750, opacity: 0, duration: 0.3 });
-              tl.set(card, { x: 750, rotateY: 30, transformOrigin: "left center" }, 0.3); // Queue back on the right
-            } else if (!isMobile && dist === 3 && oldDist !== 2) {
-              // New edgeRight entering from hidden
-              const tl = gsap.timeline();
-              tl.set(card, { x: 750, scale: 0.8, opacity: 0, zIndex: 10, rotateY: 30, transformOrigin: "left center" });
-              const inner = card.querySelector('.carousel-inner');
-              if (inner) tl.set(inner, { rotationY: 180 });
-              tl.to(card, { x: pos.x, opacity: pos.opacity, duration: 0.6 }, 0);
-            } else {
-              // Standard internal slot slide
-              const tl = gsap.timeline();
-              tl.to(card, {
-                x: pos.x,
-                scale: pos.scale,
-                opacity: pos.opacity,
-                zIndex: pos.zIndex,
-                rotateY: pos.rotateY,
-                transformOrigin: pos.transformOrigin,
-                duration: 0.6
-              }, 0);
-
-              const inner = card.querySelector('.carousel-inner');
-              if (inner) {
-                if (isMobile) {
-                  tl.set(inner, { rotationY: 0 }, 0);
-                } else {
-                  if (pos.isBack && oldDist !== n - 1 && oldDist <= 3) {
-                    tl.to(inner, { rotationY: 180, duration: 0.6 }, 0); // Flip to back
-                  } else if (!pos.isBack && oldDist === 3) {
-                    tl.to(inner, { rotationY: 0, duration: 0.6 }, 0); // Flip to front
-                  }
-                }
-              }
-            }
-          }
-        });
-      };
-
-      updateLayout(true); // Initial layout setup
-
-      const advance = () => {
-        if (isPaused || !isVisible) return;
-        currentIndex = (currentIndex + 1) % n;
-        updateLayout(false);
-
-        // Screen reader update
-        const liveRegion = document.getElementById(`live-region-${dept.department.replace(/\s+/g, '')}`);
-        if (liveRegion) {
-          const centerMember = members[(currentIndex + 1) % n];
-          if (centerMember) liveRegion.innerText = `${centerMember.name}, ${centerMember.designation}`;
-        }
-
-        timer = gsap.delayedCall(2, advance);
-      };
-
-      timer = gsap.delayedCall(2, advance);
-
-      const handleMouseEnter = () => { isPaused = true; };
-      const handleMouseLeave = () => { isPaused = false; timer.restart(true); };
-
-      const container = containerRef.current;
-      container.addEventListener('mouseenter', handleMouseEnter);
-      container.addEventListener('mouseleave', handleMouseLeave);
-      container.addEventListener('focusin', handleMouseEnter);
-      container.addEventListener('focusout', handleMouseLeave);
-
-      const observer = new IntersectionObserver((entries) => {
-        isVisible = entries[0].isIntersecting;
-        if (isVisible && !isPaused) {
-          timer.restart(true);
-        } else {
-          timer.pause();
-        }
-      });
-      observer.observe(container);
-
-      const handleResize = () => {
-        const newIsMobile = window.innerWidth < 768;
-        if (newIsMobile !== isMobile) {
-          isMobile = newIsMobile;
-          updateLayout(true);
-        }
-      };
-      window.addEventListener('resize', handleResize);
-
-      // Mobile touch swipe fallback
-      let startX = 0;
-      const handleTouchStart = (e) => { startX = e.touches[0].clientX; };
-      const handleTouchEnd = (e) => {
-        const endX = e.changedTouches[0].clientX;
-        if (startX - endX > 50) advance();
-        else if (endX - startX > 50) {
-          if (isPaused || !isVisible) return;
-          currentIndex = (currentIndex - 1 + n) % n;
-          updateLayout(false);
-          timer.restart(true);
-        }
-      };
-      container.addEventListener('touchstart', handleTouchStart);
-      container.addEventListener('touchend', handleTouchEnd);
-
-      return () => {
-        timer.kill();
-        container.removeEventListener('mouseenter', handleMouseEnter);
-        container.removeEventListener('mouseleave', handleMouseLeave);
-        container.removeEventListener('focusin', handleMouseEnter);
-        container.removeEventListener('focusout', handleMouseLeave);
-        container.removeEventListener('touchstart', handleTouchStart);
-        container.removeEventListener('touchend', handleTouchEnd);
-        observer.disconnect();
-        window.removeEventListener('resize', handleResize);
-      };
-
-    }, { scope: containerRef, dependencies: [members] });
-
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const heads = initialMembers.filter(m => m.designation.toLowerCase().includes('head'));
-    const others = initialMembers.filter(m => !m.designation.toLowerCase().includes('head'));
-
-    return (
-      <div className="mb-32">
-        <h3 className="text-2xl md:text-3xl font-bold text-center text-purple-300 mb-12 tracking-wide">{dept.department}</h3>
-
-        {/* MOBILE LAYOUT (hidden on md) */}
-        <div className="md:hidden w-full px-2 max-w-6xl mx-auto flex flex-col gap-6">
-          <div className="grid grid-cols-2 gap-3 mt-2">
-            {[...heads, ...others].map(m => (
-              <div key={m.id} className="w-full">
-                <CoreCard member={m} isCarousel={false} />
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* DESKTOP LAYOUT (hidden on mobile, block on md) */}
-        <div className="hidden md:block w-full">
-          {isFallback || prefersReducedMotion ? (
-            <div className="flex flex-wrap justify-center gap-8 px-4 max-w-6xl mx-auto">
-              {initialMembers.map((member) => (
-                <div key={member.id} className="w-[260px]">
-                  <CoreCard member={member} isCarousel={false} />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div
-              ref={containerRef}
-              className="relative w-full max-w-screen-xl h-[450px] mx-auto perspective-[1000px] flex items-center justify-center overflow-visible px-20 group"
-            >
-              <div id={`live-region-${dept.department.replace(/\s+/g, '')}`} className="sr-only" aria-live="polite"></div>
-              {members.map((member, i) => (
-                <div
-                  key={`${member.id}-${i}`}
-                  ref={el => cardsRef.current[i] = el}
-                  className="absolute w-[260px] h-[380px] origin-center [transform-style:preserve-3d]"
-                  style={{ opacity: 0 }}
-                >
-                  <div className="carousel-inner w-full h-full absolute inset-0 [transform-style:preserve-3d] rounded-2xl">
-                    {/* Front Face (Open) */}
-                    <div className="absolute inset-0 w-full h-full [backface-visibility:hidden]">
-                      <CoreCard member={member} isCarousel={true} />
-                    </div>
-                    {/* Back Face (Closed) */}
-                    <div className="absolute inset-0 w-full h-full [backface-visibility:hidden] [transform:rotateY(180deg)] rounded-2xl bg-white/5 bg-gradient-to-b from-black/20 to-black/50 border border-fuchsia-500/20 shadow-[0_0_10px_rgba(217,70,239,0.1)] flex items-center justify-center overflow-hidden">
-                      <span className="font-tomorrow-bold text-fuchsia-400 text-sm tracking-[0.25em] text-center px-4 uppercase whitespace-normal break-words drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
-                        CORE COMMITTEE
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
+    // Face up once the section reaches the middle of the screen, and for as long as it stays in view
+    const observer = new IntersectionObserver(
+      ([entry]) => (entry.isIntersecting ? tl.play() : tl.reverse()),
+      { rootMargin: "0px 0px -50% 0px" }
     );
-  };
+    observer.observe(execSectionRef.current);
+    return () => {
+      observer.disconnect();
+      tl.kill();
+    };
+  }, [introComplete]);
 
   return (
     <div className="relative min-h-screen bg-transparent text-white pt-8 pb-24 px-4 md:px-8 overflow-hidden z-0">
@@ -1049,12 +705,12 @@ export default function Team() {
 
 
         {/* Executive Committee - Night Market Reveal */}
-        <div ref={execSectionRef} className="mt-12 mb-24 max-w-[1200px] mx-auto">
-          <motion.h2 initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} viewport={{ once: true }} className="text-4xl md:text-5xl font-bold font-montserrat text-center text-purple-100 mb-16 md:mb-20">
+        <div ref={execSectionRef} className="mt-2 md:mt-12 mb-16 md:mb-24 max-w-[1200px] mx-auto">
+          <motion.h2 initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} viewport={{ once: true }} className="text-4xl md:text-5xl font-bold font-montserrat text-center text-purple-100 mb-8 md:mb-20">
             Executive Committee
           </motion.h2>
 
-          <div className="grid grid-cols-2 gap-4 md:flex md:flex-row md:flex-nowrap md:justify-center md:items-stretch md:gap-4 px-2 md:px-4 w-full">
+          <div className="tm-exec-row">
             {executiveCommittee.map((member, index) => (
               <ExecutiveCard
                 key={member.id}
@@ -1067,7 +723,7 @@ export default function Team() {
         </div>
 
         {/* Advisory */}
-        <motion.h2 initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} viewport={{ once: true }} className="text-4xl md:text-5xl font-bold font-montserrat text-center text-purple-100 mt-28 mb-16">
+        <motion.h2 initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} viewport={{ once: true }} className="text-4xl md:text-5xl font-bold font-montserrat text-center text-purple-100 mt-16 md:mt-28 mb-8 md:mb-16">
           Advisory
         </motion.h2>
         <motion.div className="flex flex-wrap justify-center gap-8 md:gap-10" variants={containerVariants} initial="hidden" whileInView="visible" viewport={{ once: true }}>
@@ -1075,8 +731,8 @@ export default function Team() {
         </motion.div>
 
         {/* Core Committee - Dynamic Rows/Sliders */}
-        <div className="mt-32 mb-16">
-          <motion.h2 initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} viewport={{ once: true }} className="text-4xl md:text-5xl font-bold font-montserrat text-center text-purple-100 mb-20">
+        <div className="mt-20 md:mt-32 mb-16">
+          <motion.h2 initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} viewport={{ once: true }} className="text-4xl md:text-5xl font-bold font-montserrat text-center text-purple-100 mb-10 md:mb-20">
             Core Committee
           </motion.h2>
 

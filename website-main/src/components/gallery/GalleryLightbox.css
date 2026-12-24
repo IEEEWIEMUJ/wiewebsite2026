@@ -1,0 +1,133 @@
+.g-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 64px 4vw 24px;
+  touch-action: none;
+}
+
+/* The backdrop fades on its own, so the photo stays solid while it grows */
+.g-lightbox::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgba(10, 3, 16, 0.93);
+  animation: g-fade-in 0.3s ease both;
+}
+
+.g-lightbox > :not(.g-lb-frame) {
+  animation: g-fade-in 0.35s ease 0.12s both;
+}
+
+.g-lightbox.is-closing::before,
+.g-lightbox.is-closing > :not(.g-lb-frame) {
+  animation: none;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.g-lb-photo {
+  --fit: min(92vw, 1200px, calc(76vh * var(--ratio, 1.33)));
+  display: block;
+  width: var(--fit);
+  aspect-ratio: var(--ratio, 1.33);
+  object-fit: contain;
+  background-size: cover;
+  border-radius: 14px;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.7);
+  user-select: none;
+}
+
+.g-lb-photo.from-right {
+  animation: g-from-right 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.g-lb-photo.from-left {
+  animation: g-from-left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes g-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes g-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(80px);
+  }
+}
+
+@keyframes g-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-80px);
+  }
+}
+
+.g-lb-meta {
+  max-width: 900px;
+  color: #b9a2cc;
+  font-size: 14px;
+  font-family: 'Montserrat', sans-serif;
+  text-align: center;
+}
+
+.g-lb-count {
+  margin-left: 10px;
+  opacity: 0.55;
+}
+
+.g-lb-close,
+.g-lb-nav {
+  position: absolute;
+  color: #fff;
+  background: rgba(30, 14, 48, 0.7);
+  border: 1px solid rgba(181, 101, 232, 0.22);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.25s, border-color 0.25s;
+  font-size: 18px;
+}
+
+.g-lb-close:hover,
+.g-lb-nav:hover {
+  background: #8b2fc9;
+  border-color: #8b2fc9;
+}
+
+.g-lb-close {
+  top: 16px;
+  right: 16px;
+}
+
+.g-lb-nav {
+  top: calc(50% - 22px);
+}
+
+.g-lb-prev {
+  left: 16px;
+}
+
+.g-lb-next {
+  right: 16px;
+}
+
+/* On touch screens you swipe, so nothing needs to cover the photo */
+@media (hover: none) and (max-width: 767px) {
+  .g-lb-nav {
+    display: none;
+  }
+}

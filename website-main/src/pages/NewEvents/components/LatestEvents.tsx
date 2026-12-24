@@ -1,135 +1,34 @@
-import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import {
-  LATEST_EVENT_DELAYS,
-  latestEventCard,
-  latestEventsHeading,
-  PREMIUM_EASE,
-  SCROLL_VIEWPORT,
-  viewAllLink,
-} from './animations/animationVariants';
+import { useLayoutEffect, useRef } from 'react';
+import { events, registrationUrl } from '../data/events';
+import EventCard from './EventCard';
 
-import allEvents from '../../eventsData';
-import { getSymmetricCenterReorderedEvents } from '../../../utils/eventSortUtils';
+// Newest in the middle, then outwards
+const latest = [4, 2, 0, 1, 3].map((rank) => events[rank]);
 
-interface RawEvent {
-  id: number;
-  title: string;
-  image: string;
-  date: string;
-  year?: string;
-  location?: string;
-  accentColor?: string;
-  registrationUrl?: string;
-}
+type Props = { onOpen: (list: typeof events, index: number, scope: string) => void };
 
-const latestClasses = [
-  { cardClass: 'pop-card pop-card--sm pop-card--pink', imgClass: 'pop-card__img pop-card__img--1', isCenter: false },
-  { cardClass: 'pop-card pop-card--sm pop-card--purple', imgClass: 'pop-card__img pop-card__img--2', isCenter: false },
-  { cardClass: 'pop-card pop-card--center', imgClass: 'pop-card__img pop-card__img--3', isCenter: true },
-  { cardClass: 'pop-card pop-card--sm pop-card--cyan', imgClass: 'pop-card__img pop-card__img--4', isCenter: false },
-  { cardClass: 'pop-card pop-card--sm pop-card--violet', imgClass: 'pop-card__img pop-card__img--5', isCenter: false },
-];
+export default function LatestEvents({ onOpen }: Props) {
+  const rowRef = useRef<HTMLDivElement>(null);
+  const registerUrl = registrationUrl(events[0]);
 
-const popularEvents = (getSymmetricCenterReorderedEvents(allEvents) as RawEvent[]).slice(0, 5).map((event, index) => ({
-  id: `pop-card-${event.id}`,
-  className: latestClasses[index].cardClass,
-  imgClass: latestClasses[index].imgClass,
-  poster: event.image,
-  alt: event.title,
-  label: event.title + (latestClasses[index].isCenter ? ' — Number 1 this week' : ''),
-  title: event.title,
-  date: event.date + (event.year ? ', ' + event.year : ''),
-  location: event.location || '',
-  isCenter: latestClasses[index].isCenter,
-  accentColor: event.accentColor || '#00d2ff',
-  registrationUrl: event.registrationUrl && event.registrationUrl.trim() !== '#' ? event.registrationUrl.trim() : undefined,
-}));
-
-export default function LatestEvents() {
-  const shouldReduceMotion = useReducedMotion();
+  // On phones the row scrolls sideways and opens on the newest event
+  useLayoutEffect(() => {
+    const row = rowRef.current!;
+    row.scrollLeft = (row.scrollWidth - row.clientWidth) / 2;
+  }, []);
 
   return (
-    <section id="popular" className="popular" aria-labelledby="popular-heading">
-      <div className="section-wrap">
-        <header className="section-header">
-          <motion.h2
-            className="section-title section-title--neon reveal-wrapper"
-            id="popular-heading"
-            initial={shouldReduceMotion ? false : latestEventsHeading.hidden}
-            whileInView={shouldReduceMotion ? undefined : latestEventsHeading.visible}
-            viewport={SCROLL_VIEWPORT}
-            transition={{ duration: 0.8, ease: PREMIUM_EASE }}
-          >
-            Latest Events
-          </motion.h2>
-          <motion.a
-            href="#explore-events"
-            id="popular-view-all"
-            className="view-all-link reveal-wrapper"
-            initial={shouldReduceMotion ? false : viewAllLink.hidden}
-            whileInView={shouldReduceMotion ? undefined : viewAllLink.visible}
-            viewport={SCROLL_VIEWPORT}
-            transition={{ duration: 0.75, delay: 0.15, ease: PREMIUM_EASE }}
-          >
-            View All <span aria-hidden="true">→</span>
-          </motion.a>
-        </header>
-
-        <div className="pop-row" id="pop-row" role="list" aria-label="Popular events this week">
-          {popularEvents.map((event, index) => (
-            <motion.div
-              key={event.id}
-              className="latest-event-reveal-wrapper reveal-wrapper"
-              initial={shouldReduceMotion ? false : latestEventCard.hidden}
-              whileInView={shouldReduceMotion ? undefined : latestEventCard.visible}
-              viewport={SCROLL_VIEWPORT}
-              transition={{
-                duration: 0.75,
-                delay: LATEST_EVENT_DELAYS[index],
-                ease: PREMIUM_EASE,
-              }}
-            >
-              <article
-                className={event.className}
-                id={event.id}
-                role="listitem"
-                tabIndex={0}
-                aria-label={event.label}
-                style={event.isCenter ? { '--card-accent': event.accentColor } as React.CSSProperties : undefined}
-              >
-                <div className="pop-card__frame">
-                  <div className={event.imgClass}>
-                    <img
-                      src={event.poster}
-                      alt={event.alt}
-                      className="pop-card__poster"
-                      loading="lazy"
-                    />
-                  </div>
-                </div>
-                <div className="pop-card__info">
-                  <h3 className="pop-card__title">{event.title}</h3>
-                  <div className="pop-card__meta">
-                    <span className="pop-card__date">{event.date}</span>
-                    <span className="pop-card__loc">{event.location}</span>
-                  </div>
-                  {event.isCenter && event.registrationUrl && (
-                    <a
-                      href={event.registrationUrl}
-                      id="pop-center-tickets"
-                      className="pop-card__btn"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      REGISTER
-                    </a>
-                  )}
-                </div>
-              </article>
-            </motion.div>
-          ))}
-        </div>
+    <section className="ev-section" aria-labelledby="latest-heading">
+      <h2 id="latest-heading" className="ev-heading">Latest Events</h2>
+      <div ref={rowRef} className="ev-latest">
+        {latest.map((event, i) => (
+          <div key={event.id} className={i === 2 ? 'ev-latest__newest' : undefined}>
+            <EventCard event={event} scope="latest" index={i} onOpen={() => onOpen(latest, i, 'latest')} />
+            {i === 2 && registerUrl && (
+              <a className="main-button" href={registerUrl} target="_blank" rel="noopener noreferrer">Register</a>
+            )}
+          </div>
+        ))}
       </div>
     </section>
   );

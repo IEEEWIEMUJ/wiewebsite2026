@@ -1,0 +1,65 @@
+/* Opening of the blog page: the site's purple silk, drifting slowly behind the posters.
+   Only transforms and opacity move, so it stays smooth while the posters load. */
+.blog-splash__bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #1b0338;
+  transition: opacity 0.9s ease;
+}
+
+.blog-splash__silk {
+  position: absolute;
+  inset: -35% -20%;
+  background: linear-gradient(
+    168deg,
+    #10002b 6%,
+    #3c096c 22%,
+    #4b1189 30%,
+    #240046 42%,
+    #0d001f 53%,
+    #2c0654 63%,
+    #4b1189 73%,
+    #1b0338 84%,
+    #0d001f 96%
+  );
+  animation: blog-silk 4.5s cubic-bezier(0.4, 0, 0.6, 1) infinite alternate;
+  will-change: transform;
+}
+
+/* A soft light that opens behind the title */
+.blog-splash__glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(1200px, 130vw);
+  aspect-ratio: 1.7;
+  margin: calc(min(1200px, 130vw) / -3.4) 0 0 calc(min(1200px, 130vw) / -2);
+  background: radial-gradient(closest-side, rgba(157, 78, 221, 0.5), rgba(123, 44, 191, 0.2) 55%, transparent);
+  animation: blog-glow 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.blog-splash__bg.is-leaving {
+  opacity: 0;
+}
+
+.blog-splash__bg.is-leaving .blog-splash__silk {
+  animation-play-state: paused; /* leaves the work to the posters flying out */
+}
+
+@keyframes blog-silk {
+  from {
+    transform: translate3d(-3%, -9%, 0) rotate(-2deg);
+  }
+
+  to {
+    transform: translate3d(3%, 9%, 0) rotate(2deg);
+  }
+}
+
+@keyframes blog-glow {
+  from {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+}

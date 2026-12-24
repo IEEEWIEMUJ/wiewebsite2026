@@ -361,7 +361,7 @@ const allEvents = [
   {
     "id": 77,
     "title": "FOR THE RECORD",
-    "image": "/Events/for_the_record.avif",
+    "image": "/Events/FOR_THE_RECORD.avif",
     "date": "27 September",
     "year": "2024",
     "isPast": true,
@@ -416,7 +416,7 @@ const allEvents = [
   {
     "id": 72,
     "title": "TECHEXPO",
-    "image": "/Events/techexpo.avif",
+    "image": "/Events/TECHEXPO.avif",
     "date": "7 October",
     "year": "2024",
     "isPast": true,

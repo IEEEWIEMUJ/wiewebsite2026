@@ -1,0 +1,66 @@
+.team-intro {
+  --colour-reach: 0%; /* set by TeamIntro.jsx while the colour spreads */
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  background: #10002b;
+  will-change: transform;
+}
+
+.team-intro__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.team-intro__text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 16px;
+  font-family: 'Montserrat', sans-serif;
+  text-align: center;
+}
+
+/* The wave runs through the letters: grey outside it, a bright edge, then purple.
+   Its radius is half the screen's diagonal, like the photo's, so the two move together. */
+.team-intro__title,
+.team-intro__subtitle {
+  background:
+    radial-gradient(
+      circle hypot(50vw, 50vh) at center,
+      transparent calc(var(--colour-reach) - 26%),
+      #fff calc(var(--colour-reach) - 12%),
+      #b9b5bf var(--colour-reach)
+    ),
+    var(--ink);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  will-change: transform; /* on its own layer, so only the letters are redrawn */
+}
+
+.team-intro__title {
+  --ink: linear-gradient(100deg, #f6e9ff, #d9a3ff 45%, #b45cff);
+  padding: 0 0.06em;
+  font-size: clamp(2.15rem, 7vw, 6.5rem);
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.team-intro__subtitle {
+  --ink: linear-gradient(#e3bfff, #e3bfff);
+  margin-top: 0.35em;
+  font-size: clamp(1.4rem, 2.4vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.3;
+}

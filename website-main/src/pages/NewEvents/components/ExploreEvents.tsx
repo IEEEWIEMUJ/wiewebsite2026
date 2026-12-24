@@ -1,79 +1,24 @@
-import { useEffect } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { previousEvents } from '../data/previousEvents';
-import { reinitCapsuleTilt } from '../lib/effects';
-import {
-  exploreEventCard,
-  exploreEventsHeading,
-  getExploreCardDelay,
-  PREMIUM_EASE,
-  SCROLL_VIEWPORT,
-} from './animations/animationVariants';
+import { useState } from 'react';
+import GalleryFilters from '../../../components/gallery/GalleryFilters';
+import { events, years } from '../data/events';
+import EventCard from './EventCard';
 
-export default function ExploreEvents() {
-  const shouldReduceMotion = useReducedMotion();
+const TABS = years.map((year) => ({ key: year, label: year }));
 
-  useEffect(() => {
-    reinitCapsuleTilt();
-  }, []);
+type Props = { onOpen: (list: typeof events, index: number, scope: string) => void };
+
+export default function ExploreEvents({ onOpen }: Props) {
+  const [year, setYear] = useState(years[0]);
+  const shown = events.filter((event) => event.year === year);
 
   return (
-    <section id="explore-events" className="explore" aria-labelledby="explore-heading">
-      <div className="section-wrap">
-        <header className="section-header">
-          <motion.h2
-            className="section-title section-title--violet reveal-wrapper"
-            id="explore-heading"
-            initial={shouldReduceMotion ? false : exploreEventsHeading.hidden}
-            whileInView={shouldReduceMotion ? undefined : exploreEventsHeading.visible}
-            viewport={SCROLL_VIEWPORT}
-            transition={{ duration: 0.8, ease: PREMIUM_EASE }}
-          >
-            Explore events
-          </motion.h2>
-        </header>
-
-        <div className="events-grid" id="events-grid" role="list" aria-label="Previous events">
-          {previousEvents.map((ev, index) => (
-            <motion.div
-              key={ev.id}
-              className="event-reveal-wrapper reveal-wrapper"
-              initial={shouldReduceMotion ? false : exploreEventCard.hidden}
-              whileInView={shouldReduceMotion ? undefined : exploreEventCard.visible}
-              viewport={SCROLL_VIEWPORT}
-              transition={{
-                duration: 0.72,
-                delay: getExploreCardDelay(index),
-                ease: PREMIUM_EASE,
-              }}
-            >
-              <a
-                href="#"
-                className="event-card"
-                id={`event-card-${ev.id}`}
-                role="listitem"
-                tabIndex={0}
-                aria-label={`${ev.title} — ${ev.date}`}
-              >
-                <div className="event-image-wrapper">
-                  <img
-                    src={ev.image}
-                    alt={ev.title}
-                    className="event-image"
-                    loading="lazy"
-                  />
-                </div>
-                <div className="event-info">
-                  <h3 className="event-title">{ev.title}</h3>
-                  <span className="event-meta-top">
-                    {ev.date}
-                  </span>
-                  <span className="event-meta-location">{ev.location}</span>
-                </div>
-              </a>
-            </motion.div>
-          ))}
-        </div>
+    <section id="explore-events" className="ev-section" aria-labelledby="explore-heading">
+      <h2 id="explore-heading" className="ev-heading">Explore Events</h2>
+      <GalleryFilters categories={TABS} active={year} onChange={setYear} label="Choose a year" />
+      <div key={year} className="ev-grid">
+        {shown.map((event, i) => (
+          <EventCard key={event.id} event={event} scope="grid" index={i} onOpen={() => onOpen(shown, i, 'grid')} />
+        ))}
       </div>
     </section>
   );

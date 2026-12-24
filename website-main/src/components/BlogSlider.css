@@ -1,0 +1,89 @@
+.blog-slider {
+  --card: min(54vw, 280px);
+  width: 100vw;
+  margin: 36px calc(50% - 50vw) 0;
+  overflow: hidden;
+}
+
+.blog-slider__stage {
+  position: relative;
+  height: calc(var(--card) * 1.414); /* the shape of the posters */
+  margin: 0 0 26px;
+  touch-action: pan-y; /* sideways swipes are ours, up and down still scrolls the page */
+  user-select: none;
+}
+
+.blog-slider__card {
+  position: absolute;
+  top: 0;
+  left: calc(50% - var(--card) / 2);
+  z-index: 1;
+  width: var(--card);
+  height: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  opacity: 0.4;
+  transition: transform 0.8s cubic-bezier(0.5, 0, 0.15, 1), opacity 0.8s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.blog-slider__card[data-place='0'] {
+  z-index: 3;
+  opacity: 1;
+}
+
+.blog-slider__card[data-place='1'] {
+  transform: translateX(84%) scale(0.82);
+}
+
+.blog-slider__card[data-place='-1'] {
+  transform: translateX(-84%) scale(0.82);
+}
+
+.blog-slider__card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.blog-slider__texts {
+  display: grid;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 32px;
+  text-align: center;
+}
+
+.blog-slider__texts > div {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.25s ease, transform 0s 0.25s;
+}
+
+.blog-slider__texts > .is-current {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.5s ease 0.3s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
+}
+
+.blog-slider__texts h3 {
+  margin: 0 0 8px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #fff;
+}
+
+.blog-slider__texts p {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: #cbb8de;
+}

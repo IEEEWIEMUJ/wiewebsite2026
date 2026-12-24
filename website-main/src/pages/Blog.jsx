@@ -1,5 +1,8 @@
 import React, { useRef, useState, useEffect, useCallback } from "react";
 import "./Blog.css";
+import BlogOrbit from "../components/BlogOrbit";
+import { useIsMobile } from "../hooks/useIsMobile";
+import './BlogSplash.css';
 
 export const blogData = [
   { id: 15, title: "Brain-Computer Interfaces: When Thoughts Become Technology", excerpt: "What if you could control technology with your mind? Explore how BCIs translate thoughts into actions, their life-changing healthcare applications, and innovations by Neuralink, Synchron & more.", imageUrl: "/blog15.webp", readMoreUrl: "https://medium.com/@ieee.wiemuj/brain-computer-interfaces-bridging-thought-and-technology-b6053f8da5d8" },
@@ -44,63 +47,87 @@ const CSS_STARS = Array.from({ length: 26 }, (_, i) => ({
   del: `${(i % 6) * 0.5}s`,
 }));
 
-function CollageSplash({ onDone }) {
-  const [phase, setPhase] = useState("hidden");
+// Card-sized copies of the posters
+const thumbSrc = (src) => src.replace(/^\//, '/blog-thumbs/');
 
-  useEffect(() => {
-    const t1 = setTimeout(() => setPhase("visible"), 60);
-    const t2 = setTimeout(() => setPhase("exiting"), 2800);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
-  }, []);
+// Real poster shapes (width / height), so no artwork is cropped. Anything not listed is A4 portrait.
+const POSTER_RATIOS = {
+  "/blog1.webp": 1, "/blog2.webp": 1, "/blog3.webp": 1,
+  "/blog6.webp": 0.8, "/blog7.webp": 0.8, "/blog8.webp": 0.8, "/blog9.webp": 0.8,
+  "/blog10.webp": 0.8, "/blog11.webp": 0.8, "/blog12.webp": 0.8,
+};
+const posterRatio = (src) => POSTER_RATIOS[src] ?? 0.707;
 
-  useEffect(() => {
-    if (phase !== "exiting") return;
-    const t = setTimeout(onDone, 950);
-    return () => clearTimeout(t);
-  }, [phase, onDone]);
+// Posters dissolve at their own edges, and the whole layer fades out towards the screen edges
+const softEdges = (x, y) => ({
+  maskImage: `linear-gradient(to right, transparent, #000 ${x}, #000 calc(100% - ${x}), transparent), linear-gradient(to bottom, transparent, #000 ${y}, #000 calc(100% - ${y}), transparent)`,
+  maskComposite: "intersect",
+  WebkitMaskComposite: "source-in",
+});
 
-  const handleClick = useCallback(() => {
-    if (phase === "visible") setPhase("exiting");
-  }, [phase]);
+// Intro posters that settle into orbit around the title, clockwise from the upper right.
+// Each is the one nearest its slot, so no poster crosses the title on the way.
+const toOrbit = (tiles) => tiles.map((tile) => {
+  const blog = blogData[COLLAGE[tile].bi];
+  return { tile, ratio: posterRatio(blog.imageUrl), src: thumbSrc(blog.imageUrl), href: blog.readMoreUrl, label: `Read blog: ${blog.title ?? blog.excerpt}` };
+});
+const ORBIT_DESKTOP = toOrbit([5, 7, 9, 12, 2, 0]);
+const ORBIT_MOBILE = toOrbit([5, 9, 4, 0]);
 
+const SPLASH_HOLD = 1700; // posters on screen
+const SPLASH_EXIT = 900; // posters fly out while the page fades in behind them
+
+// Posters only. The title belongs to the page itself and sits above this layer,
+// so it stays in exactly the same place while the splash clears around it.
+function CollageSplash({ phase, onSkip, orbitTiles }) {
   const isVisible = phase === "visible";
   const isExiting = phase === "exiting";
 
   return (
     <div
-      onClick={handleClick}
+      onClick={onSkip}
       style={{
-        position: "fixed", inset: 0, zIndex: 9999, overflow: "hidden",
-        background: "linear-gradient(135deg,#06000f 0%,#180022 45%,#0e0018 100%)",
+        position: "fixed", inset: 0, zIndex: 20, overflow: "hidden",
         cursor: "pointer",
       }}
     >
+      <div className={`blog-splash__bg${isExiting ? " is-leaving" : ""}`}>
+        <div className="blog-splash__silk" />
+        <div className="blog-splash__glow" />
+      </div>
+
+      <div style={{ position: "absolute", inset: 0, ...softEdges("max(5vw, 24px)", "12vh") }}>
       {COLLAGE.map((item, i) => {
         const blog = blogData[item.bi];
         const { pos, w, rot, ex, ey, er, dl } = item;
 
-        const transform = isExiting
+        const joinsOrbit = isExiting && orbitTiles.includes(i);
+
+        const transform = joinsOrbit
+          ? `rotate(${rot}deg) scale(1)`
+          : isExiting
           ? `rotate(${rot + er}deg) translate(${ex}vw,${ey}vh) scale(0.2)`
           : isVisible
             ? `rotate(${rot}deg) scale(1)`
             : `rotate(${rot}deg) scale(0.78)`;
 
-        const transition = isExiting
+        const transition = joinsOrbit
+          ? "opacity 0.4s ease"
+          : isExiting
           ? `transform 0.65s cubic-bezier(0.55,0,1,1) ${dl}ms, opacity 0.4s ease ${dl}ms`
-          : `transform 0.75s cubic-bezier(0.23,1,0.32,1) ${i * 58}ms, opacity 0.65s ease ${i * 58}ms`;
+          : `transform 0.75s cubic-bezier(0.23,1,0.32,1) ${i * 35}ms, opacity 0.5s ease ${i * 35}ms`;
 
         return (
-          <div key={i} style={{
+          <div key={i} data-splash-tile={i} data-rotate={rot} style={{
             position: "absolute", ...pos,
-            width: w, aspectRatio: "3/4",
-            borderRadius: "10px", overflow: "hidden",
-            boxShadow: "0 8px 32px rgba(0,0,0,0.85), 0 0 0 1px rgba(157,78,221,0.22)",
+            width: w, aspectRatio: posterRatio(blog.imageUrl),
+            ...softEdges("12%", "12%"),
             transform, opacity: isVisible ? 1 : 0,
             transition,
             willChange: "transform,opacity",
           }}>
             <img
-              src={blog.imageUrl} alt=""
+              src={thumbSrc(blog.imageUrl)} alt=""
               style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
               loading="eager"
             />
@@ -108,65 +135,6 @@ function CollageSplash({ onDone }) {
           </div>
         );
       })}
-
-      <div style={{
-        position: "absolute", inset: 0, pointerEvents: "none",
-        background: "radial-gradient(ellipse 46% 56% at 50% 50%, rgba(6,0,15,0.94) 0%, rgba(6,0,15,0.72) 42%, rgba(6,0,15,0.25) 72%, transparent 100%)",
-        opacity: isExiting ? 0 : 1,
-        transition: isExiting ? "opacity 0.5s ease" : "none",
-      }} />
-
-      <div style={{
-        position: "fixed",
-        top: "50%", left: "50%",
-        transform: phase === "hidden"
-          ? "translate(-50%, -50%) scale(0.86)"
-          : "translate(-50%, -50%)",
-        transition: phase === "hidden"
-          ? "transform 0.75s cubic-bezier(0.23,1,0.32,1), opacity 0.65s ease 0.3s"
-          : "none",
-        opacity: phase === "hidden" ? 0 : 1,
-        pointerEvents: "none",
-        zIndex: 10002,
-        textAlign: "center",
-      }}>
-        <h1 style={{
-          fontSize: "clamp(2.8rem,6.5vw,6rem)", fontWeight: "800", margin: 0,
-          color: "#f5f0ff",
-          textShadow: "0 0 12px #c77dff, 0 0 24px #7b2cbf, 0 0 40px #7b2cbf",
-          fontFamily: "'Montserrat',sans-serif",
-          letterSpacing: "-0.01em",
-          whiteSpace: "nowrap",
-        }}>
-          OUR BLOGS
-        </h1>
-
-        <div style={{
-          opacity: isExiting ? 0 : 1,
-          transition: isExiting ? "opacity 0.22s ease" : "opacity 0.65s ease 0.5s",
-        }}>
-          <p style={{
-            color: "rgba(157,78,221,0.8)", marginTop: "1rem",
-            fontSize: "0.75rem", letterSpacing: "0.26em",
-            textTransform: "uppercase", fontFamily: "'Montserrat',sans-serif",
-            fontWeight: "500",
-          }}>
-            Stories &middot; Insights &middot; Ideas
-          </p>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", marginTop: "0.8rem" }}>
-            <div style={{ width: "55px", height: "1px", background: "linear-gradient(to right,transparent,#9d4edd)" }} />
-            <div style={{ width: "5px", height: "5px", borderRadius: "50%", background: "#9d4edd", boxShadow: "0 0 8px #9d4edd" }} />
-            <div style={{ width: "55px", height: "1px", background: "linear-gradient(to left,transparent,#9d4edd)" }} />
-          </div>
-          <p style={{
-            marginTop: "1.5rem", fontSize: "0.6rem", letterSpacing: "0.32em",
-            color: "rgba(157,78,221,0.55)", textTransform: "uppercase",
-            fontFamily: "'Montserrat',sans-serif",
-            animation: "hintPulse 2.2s ease-in-out infinite",
-          }}>
-            click &nbsp;to&nbsp; enter
-          </p>
-        </div>
       </div>
     </div>
   );
@@ -216,7 +184,6 @@ function BlogCard({ blog, index }) {
           background: hovered
             ? "radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(157,78,221,0.13) 0%, rgba(18,0,35,0.55) 58%)"
             : "rgba(18,0,35,0.55)",
-          backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)",
           opacity: visible ? 1 : 0,
           transform: visible
             ? (hovered
@@ -232,14 +199,14 @@ function BlogCard({ blog, index }) {
           boxShadow: hovered
             ? "0 0 0 1.5px #9d4edd, 0 0 32px rgba(157,78,221,0.45), 0 18px 36px rgba(0,0,0,0.5)"
             : "0 0 0 1px rgba(157,78,221,0.12), 0 6px 22px rgba(0,0,0,0.45)",
-          willChange: "transform,opacity",
         }}
       >
-        <div style={{ position: "absolute", inset: 0, backgroundImage: `url(${blog.imageUrl})`, backgroundSize: "cover", backgroundPosition: "center", filter: "blur(14px) brightness(0.32)", transform: "scale(1.12)", zIndex: 0 }} />
+        <div style={{ position: "absolute", inset: 0, backgroundImage: `url(${thumbSrc(blog.imageUrl)})`, backgroundSize: "cover", backgroundPosition: "center", filter: "blur(14px) brightness(0.32)", transform: "scale(1.12)", zIndex: 0 }} />
         <img
-          src={blog.imageUrl} alt={`Blog ${blog.id}`}
+          src={thumbSrc(blog.imageUrl)} alt={`Blog ${blog.id}`}
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", objectPosition: "center", display: "block", pointerEvents: "none", transition: "transform 0.45s ease", transform: hovered ? "scale(1.04)" : "scale(1)", zIndex: 1 }}
           loading="lazy"
+          decoding="async"
         />
         {hovered && <div style={{ position: "absolute", inset: -1, borderRadius: "15px", zIndex: 10, pointerEvents: "none", border: "1.5px solid rgba(157,78,221,0.85)", boxShadow: "0 0 16px rgba(157,78,221,0.45)", animation: "neonPulse 1.4s ease-in-out infinite" }} />}
         {hovered && (
@@ -271,41 +238,15 @@ function HeroTitle() {
       }} />
 
       <h1 style={{
-        fontSize: "clamp(2.8rem,6.5vw,6rem)", fontWeight: "800", margin: 0,
+        fontSize: "clamp(min(2.8rem, 12.4vw),6.5vw,6rem)", fontWeight: "800", margin: 0,
         color: "#f5f0ff",
         textShadow: "0 0 12px #c77dff, 0 0 24px #7b2cbf, 0 0 40px #7b2cbf",
         fontFamily: "'Montserrat',sans-serif",
         letterSpacing: "-0.01em",
+        whiteSpace: "nowrap",
       }}>
         OUR BLOGS
       </h1>
-
-      <p style={{ color: "rgba(157,78,221,0.65)", marginTop: "0.9rem", fontSize: "0.75rem", letterSpacing: "0.26em", textTransform: "uppercase", fontFamily: "'Montserrat',sans-serif", fontWeight: "500" }}>
-        Stories &middot; Insights &middot; Ideas
-      </p>
-
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", marginTop: "1rem" }}>
-        <div style={{ width: "60px", height: "1px", background: "linear-gradient(to right,transparent,#9d4edd)" }} />
-        <div style={{ width: "6px", height: "6px", borderRadius: "50%", background: "#9d4edd", boxShadow: "0 0 8px #9d4edd" }} />
-        <div style={{ width: "60px", height: "1px", background: "linear-gradient(to left,transparent,#9d4edd)" }} />
-      </div>
-    </div>
-  );
-}
-
-function ScrollHint() {
-  const ref = useRef(null);
-  useEffect(() => {
-    const onScroll = () => {
-      if (ref.current) ref.current.style.opacity = String(Math.max(0, 1 - window.scrollY / 110));
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-  return (
-    <div ref={ref} style={{ marginTop: "1.5rem", color: "rgba(157,78,221,0.5)", fontSize: "0.65rem", letterSpacing: "0.3em", textTransform: "uppercase", display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
-      scroll to explore
-      <div style={{ width: "1px", height: "28px", background: "linear-gradient(to bottom,#9d4edd,transparent)", animation: "scrollLine 1.8s ease-in-out infinite" }} />
     </div>
   );
 }
@@ -332,8 +273,39 @@ function ArticleStrip() {
 }
 
 export default function Blog() {
-  const [splashDone, setSplashDone] = useState(false);
-  const handleDone = useCallback(() => setSplashDone(true), []);
+  // hidden -> visible -> exiting -> done
+  const [phase, setPhase] = useState(() =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ? "done" : "hidden"
+  );
+  const splashDone = phase === "done";
+  const orbitItems = useIsMobile() ? ORBIT_MOBILE : ORBIT_DESKTOP;
+  const pageShown = splashDone || phase === "exiting";
+  const skipSplash = useCallback(() => setPhase((p) => (p === "visible" ? "exiting" : p)), []);
+
+  useEffect(() => {
+    const next = {
+      hidden: ["visible", 60],
+      visible: ["exiting", SPLASH_HOLD],
+      exiting: ["done", SPLASH_EXIT],
+    }[phase];
+    if (!next) return;
+    const t = setTimeout(() => setPhase(next[0]), next[1]);
+    return () => clearTimeout(t);
+  }, [phase]);
+
+  // No scrolling under the splash, so the title can't drift away from it
+  useEffect(() => {
+    if (splashDone) return;
+    window.scrollTo(0, 0);
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = ""; };
+  }, [splashDone]);
+
+  const revealStyle = {
+    opacity: pageShown ? 1 : 0,
+    transform: pageShown ? "scale(1)" : "scale(0.8)",
+    transition: `opacity ${SPLASH_EXIT}ms ease, transform ${SPLASH_EXIT}ms cubic-bezier(0.23,1,0.32,1)`,
+  };
 
   return (
     <div style={{
@@ -341,18 +313,12 @@ export default function Blog() {
       background: "transparent",
       color: "white", padding: "5rem 2rem 5rem",
       fontFamily: "'Montserrat', sans-serif",
-      overflowX: "hidden",
+      overflowX: "clip", // not "hidden": that would also crop covers at the top
     }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
-
         @keyframes titleShimmer {
           0%   { background-position: 0% 50%; }
           100% { background-position: 200% 50%; }
-        }
-        @keyframes hintPulse {
-          0%,100% { opacity:.35; }
-          50%      { opacity:.75; }
         }
         @keyframes pinkGlow {
           0%,100% { opacity:.35; transform:scale(1); }
@@ -370,10 +336,6 @@ export default function Blog() {
           0%   { left:-100%; }
           100% { left:200%; }
         }
-        @keyframes scrollLine {
-          0%,100% { transform:scaleY(1);   opacity:.7; }
-          50%      { transform:scaleY(1.3); opacity:.3; }
-        }
         @keyframes orbitRing {
           from { transform:rotate(0deg); }
           to   { transform:rotate(360deg); }
@@ -387,11 +349,9 @@ export default function Blog() {
         @media (max-width:480px)  { .blog-grid { grid-template-columns:1fr!important; } }
       `}</style>
 
-      {/* ── Conditional Splash Screen ── */}
-      {!splashDone ? (
-        <CollageSplash onDone={handleDone} />
-      ) : (
-        <div style={{ position: "relative", zIndex: 10 }}>
+        {/* Above the navbar during the splash, back to normal afterwards */}
+        <div style={{ position: "relative", zIndex: splashDone ? 10 : 9999 }}>
+          {!splashDone && <CollageSplash phase={phase} onSkip={skipSplash} orbitTiles={orbitItems.map((o) => o.tile)} />}
 
           {/* Background Ambient Layers */}
           <div style={{ position: "fixed", top: "-5%", left: "4%", width: "440px", height: "440px", background: "rgba(157,78,221,0.07)", borderRadius: "50%", filter: "blur(90px)", pointerEvents: "none", animation: "pinkGlow 5s ease-in-out infinite", zIndex: 1 }} />
@@ -413,24 +373,17 @@ export default function Blog() {
 
           {/* ── Hero Centerpiece with Orbiting Rings ── */}
           <div style={{
-            position: "relative", zIndex: 10,
-            height: "100vh",
+            position: "relative", zIndex: splashDone ? 10 : 30,
+            pointerEvents: splashDone ? "auto" : "none",
+            // Cancels the page's top spacing (6rem + 5rem) so the title is centred on the screen
+            marginTop: "-11rem",
+            height: "100dvh",
             display: "flex", flexDirection: "column",
             alignItems: "center", justifyContent: "center",
           }}>
-            <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              {/* Outer slow ring */}
-              <div style={{
-                position: "absolute",
-                width: "clamp(340px,44vw,680px)", height: "clamp(340px,44vw,680px)",
-                border: "1px solid rgba(157,78,221,0.15)",
-                borderRadius: "50%",
-                animation: "orbitRing 22s linear infinite",
-                pointerEvents: "none",
-              }}>
-                <div style={{ position: "absolute", top: "-5px", left: "50%", transform: "translateX(-50%)", width: "10px", height: "10px", borderRadius: "50%", background: "#9d4edd", boxShadow: "0 0 12px #9d4edd, 0 0 24px rgba(157,78,221,0.5)" }} />
-              </div>
-
+            <BlogOrbit items={orbitItems} active={pageShown} interactive={splashDone} />
+            <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
+              <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", ...revealStyle }}>
               {/* Inner fast ring */}
               <div style={{
                 position: "absolute",
@@ -443,12 +396,13 @@ export default function Blog() {
                 <div style={{ position: "absolute", bottom: "-4px", left: "50%", transform: "translateX(-50%)", width: "7px", height: "7px", borderRadius: "50%", background: "#c77dff", boxShadow: "0 0 10px #c77dff" }} />
               </div>
 
-              <HeroTitle />
+              </div>
+
+              <div style={{ opacity: phase === "hidden" ? 0 : 1, transition: "opacity 0.5s ease" }}>
+                <HeroTitle />
+              </div>
             </div>
 
-            <div style={{ position: "absolute", bottom: "2.5rem" }}>
-              <ScrollHint />
-            </div>
           </div>
 
           {/* ── Main Blog Articles Grid ── */}
@@ -465,7 +419,6 @@ export default function Blog() {
           </div>
 
         </div>
-      )}
     </div>
   );
 }

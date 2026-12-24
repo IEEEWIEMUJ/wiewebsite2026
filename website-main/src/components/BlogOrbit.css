@@ -1,0 +1,96 @@
+.blog-orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+
+.blog-orbit__path {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.blog-orbit__path svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.blog-orbit__glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, rgba(123, 44, 191, 0.34), rgba(90, 24, 154, 0.14) 55%, transparent);
+}
+
+.blog-orbit__line,
+.blog-orbit__light {
+  fill: none;
+}
+
+.blog-orbit__line {
+  stroke: rgba(157, 78, 221, 0.28);
+}
+
+.blog-orbit__light {
+  stroke: rgba(224, 170, 255, 0.3);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dashoffset: var(--start);
+  animation: blog-orbit-light 26s steps(780) infinite; /* 30 small moves a second */
+}
+
+/* The head of the light stays put for every length, so the tails line up behind it */
+@keyframes blog-orbit-light {
+  from {
+    stroke-dashoffset: var(--start);
+  }
+  to {
+    stroke-dashoffset: calc(var(--start) - 100);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blog-orbit__light {
+    animation: none;
+  }
+}
+
+.blog-orbit__item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.blog-orbit__item:hover,
+.blog-orbit__item:focus-within {
+  z-index: 2;
+}
+
+.blog-orbit__cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(157, 78, 221, 0.35);
+  transition: transform 0.35s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.35s ease;
+}
+
+.blog-orbit__cover:hover,
+.blog-orbit__cover:focus-visible {
+  transform: scale(1.3);
+  outline: none;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.75), 0 0 0 2px #c77dff, 0 0 30px rgba(199, 125, 255, 0.55);
+}
+
+.blog-orbit__cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

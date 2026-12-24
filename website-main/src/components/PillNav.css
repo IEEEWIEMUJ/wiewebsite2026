@@ -3,11 +3,18 @@
   z-index: 99;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .pill-nav-container {
     width: 100%;
     left: 0;
   }
+}
+
+/* The bar itself lets taps through; only its controls are clickable */
+.pill-logo,
+.pill-nav-items,
+.mobile-menu-button {
+  pointer-events: auto;
 }
 
 .pill-nav {
@@ -21,12 +28,13 @@
   box-sizing: border-box;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .pill-nav {
     width: 100%;
     justify-content: space-between;
     padding: 0 1rem;
     background: transparent;
+    pointer-events: none;
   }
 }
 
@@ -56,6 +64,23 @@
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+/* Phones have room for a logo that can be read */
+@media (max-width: 767px) {
+  .pill-logo {
+    flex: none;
+    width: 62px;
+    margin-left: 5px; /* in line with the page text */
+    height: 50px;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .pill-logo img {
+    object-fit: contain;
+  }
 }
 
 .pill-list {
@@ -153,7 +178,7 @@
   display: none;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .desktop-only {
     display: none;
   }
@@ -164,6 +189,7 @@
 }
 
 .mobile-menu-button {
+  flex: none; /* stays round on narrow screens */
   width: var(--nav-h);
   height: var(--nav-h);
   border-radius: 50%;
@@ -179,9 +205,14 @@
   position: relative;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .mobile-menu-button {
     display: flex;
+    border: 1px solid var(--pill-bg, #fff);
+  }
+
+  .pill-nav .hamburger-line {
+    background: var(--pill-text, #fff);
   }
 }
 
@@ -190,47 +221,14 @@
   height: 2px;
   background: var(--pill-bg, #fff);
   border-radius: 1px;
-  transition: all 0.01s ease;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   transform-origin: center;
 }
 
-.mobile-menu-popover {
-  position: absolute;
-  top: 3em;
-  left: 1rem;
-  right: 1rem;
-  background: var(--base, #f0f0f0);
-  border-radius: 27px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
-  z-index: 998;
-  opacity: 0;
-  transform-origin: top center;
-  visibility: hidden;
+.mobile-menu-button.is-open .hamburger-line:first-child {
+  transform: translateY(3px) rotate(45deg);
 }
 
-.mobile-menu-list {
-  list-style: none;
-  margin: 0;
-  padding: 3px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.mobile-menu-popover .mobile-menu-link {
-  display: block;
-  padding: 12px 16px;
-  color: var(--pill-text, #fff);
-  background-color: var(--pill-bg, #fff);
-  text-decoration: none;
-  font-size: 16px;
-  font-weight: 500;
-  border-radius: 50px;
-  transition: all 0.2s ease;
-}
-
-.mobile-menu-popover .mobile-menu-link:hover {
-  cursor: pointer;
-  background-color: var(--base);
-  color: var(--hover-text, #fff);
+.mobile-menu-button.is-open .hamburger-line:last-child {
+  transform: translateY(-3px) rotate(-45deg);
 }

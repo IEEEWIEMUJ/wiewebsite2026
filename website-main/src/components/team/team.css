@@ -1,0 +1,427 @@
+/* ---------- shared ---------- */
+.tm-links {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  font-size: 17px;
+  color: rgba(224, 200, 255, 0.8);
+}
+
+.tm-links a {
+  transition: color 0.2s ease;
+}
+
+.tm-links a:hover {
+  color: #fff;
+}
+
+/* Soft light under the mouse; --mx and --my come from hoverLight.js */
+.tm-light {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    circle 220px at calc(var(--mx, 0.5) * 100%) calc(var(--my, 0.5) * 100%),
+    rgba(224, 190, 255, 0.15),
+    rgba(199, 125, 255, 0.05) 50%,
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.tm-photo img {
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .tm-slide:hover .tm-light,
+  .tm-exec:hover .tm-light,
+  .tm-photo:hover .tm-light {
+    opacity: 1;
+  }
+
+  .tm-slide:hover .tm-core img,
+  .tm-exec:hover img,
+  .tm-photo:hover img {
+    transform: scale(1.07);
+  }
+
+  /* Leans towards the mouse */
+  .tm-slide:hover .tm-core {
+    transform: perspective(900px) rotateX(calc((0.5 - var(--my, 0.5)) * 11deg)) rotateY(calc((var(--mx, 0.5) - 0.5) * 13deg));
+  }
+
+  .tm-slide[data-centre]:hover .tm-core {
+    box-shadow: 0 34px 70px -26px rgba(157, 78, 221, 0.75);
+  }
+}
+
+/* ---------- executive committee ---------- */
+.tm-exec-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.tm-exec {
+  position: relative;
+  height: 340px;
+  perspective: 1500px;
+}
+
+/* An odd card out sits in the middle on phones */
+.tm-exec:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc(50% - 7px);
+}
+
+.tm-exec__inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.tm-exec__face {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #2c0a55, #16042e);
+  box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.8);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* Drawn above the photo, so the edge stays crisp */
+.tm-exec__face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(224, 200, 255, 0.18);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.tm-exec__face--photo {
+  transform: rotateY(180deg);
+}
+
+.tm-exec__face--photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.tm-exec__face--photo::before {
+  content: '';
+  position: absolute;
+  inset: 45% 0 0;
+  z-index: 1;
+  background: linear-gradient(to top, rgba(16, 0, 43, 0.95) 12%, rgba(16, 0, 43, 0.6) 48%, transparent);
+  pointer-events: none;
+}
+
+/* Starts hidden; revealed together with the card turning over */
+.tm-exec__text {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  padding: 0 8px 18px;
+  font-family: 'Montserrat', sans-serif;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.tm-exec__text h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* Fixed width and room for two lines: nothing moves when the card gets wider */
+.tm-exec__text p {
+  max-width: 112px;
+  min-height: 2.6em;
+  margin: 3px auto 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #d9b8ff;
+}
+
+@media (min-width: 768px) {
+  .tm-exec-row {
+    display: flex;
+    gap: 14px;
+  }
+
+  .tm-exec,
+  .tm-exec:last-child:nth-child(odd) {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    height: 430px;
+    transition: flex-grow 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tm-exec__face--photo img {
+    transition: filter 0.4s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tm-exec-row:hover .tm-exec:not(:hover) img {
+    filter: brightness(0.5);
+  }
+
+  .tm-exec-row .tm-exec:hover,
+  .tm-exec-row .tm-exec:focus-within {
+    flex-grow: 2;
+  }
+
+  .tm-exec__face--photo img {
+    object-position: center;
+  }
+}
+
+/* Tablets: seven narrow cards */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .tm-exec__text {
+    padding-inline: 3px;
+  }
+
+  .tm-exec__text h3 {
+    font-size: 13px;
+  }
+
+  .tm-exec__text p {
+    font-size: 10.5px;
+  }
+
+  .tm-exec__text .tm-links {
+    gap: 10px;
+    font-size: 15px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .tm-exec__text {
+    padding-inline: 0;
+  }
+
+  .tm-exec__text h3 {
+    white-space: nowrap;
+  }
+}
+
+/* ---------- core committee ---------- */
+.tm-dept {
+  margin-bottom: 104px;
+}
+
+.tm-dept__title {
+  margin-bottom: 40px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 700;
+  text-align: center;
+  color: #e0c8ff;
+}
+
+/* --w is the width of the centre card: five cards on a PC, three with a peek on smaller screens */
+.tm-slider {
+  --w: min(290px, (100vw - 80px) / 4.5);
+  position: relative;
+  height: calc(var(--w) * 1.4);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+@media (max-width: 1099px) {
+  .tm-slider {
+    --w: min(64vw, 260px);
+  }
+}
+
+/* Holds the space of a slider and its lines until they are built */
+.tm-slider--waiting {
+  box-sizing: content-box;
+  padding-bottom: 54px;
+}
+
+.tm-slider[data-dragging] {
+  cursor: grabbing;
+}
+
+.tm-slider[data-dragging] .tm-slide {
+  transition: none;
+}
+
+.tm-slide {
+  position: absolute;
+  top: 0;
+  left: calc(50% - var(--w) / 2);
+  width: var(--w);
+  transition: transform 0.75s cubic-bezier(0.45, 0, 0.15, 1), opacity 0.6s ease, visibility 0.6s;
+}
+
+/* The photo is the whole card */
+.tm-core {
+  position: relative;
+  aspect-ratio: 5 / 7;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #1a0636 center / cover;
+  font-family: 'Montserrat', sans-serif;
+  text-align: center;
+  transition: transform 0.35s ease-out, box-shadow 0.6s ease;
+}
+
+.tm-slide[data-centre] .tm-core {
+  box-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.9);
+}
+
+.tm-core img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Fade behind the name, then a shade that deepens away from the centre */
+.tm-core::before,
+.tm-core::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1; /* stay above the photo while it zooms */
+  pointer-events: none;
+}
+
+.tm-core::before {
+  background: linear-gradient(to top, rgba(16, 0, 43, 0.94) 6%, rgba(16, 0, 43, 0.62) 24%, transparent 48%);
+}
+
+.tm-core::after {
+  border: 1px solid rgba(224, 200, 255, 0.16);
+  border-radius: inherit;
+  background: rgba(16, 0, 43, var(--dim));
+  transition: background-color 0.9s ease;
+}
+
+.tm-slide:not([data-centre]) {
+  cursor: pointer;
+}
+
+.tm-slide:not([data-centre]):hover .tm-core::after {
+  background: rgba(16, 0, 43, calc(var(--dim) * 0.5));
+}
+
+.tm-core__text {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  padding: 0 12px 20px;
+  transition: opacity 0.5s ease;
+}
+
+.tm-slide[data-outer] .tm-core__text {
+  opacity: 0;
+}
+
+.tm-core h4 {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #fff;
+}
+
+.tm-core p {
+  margin: 3px 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #d9b8ff;
+}
+
+/* One thin line per person; the one in the centre is longer and fills up while they are shown */
+.tm-lines {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.tm-lines button {
+  position: relative;
+  padding: 20px 5px;
+  cursor: pointer;
+}
+
+.tm-lines button::before {
+  content: '';
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: rgba(224, 200, 255, 0.28);
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+}
+
+.tm-lines button:hover::before {
+  background: rgba(224, 200, 255, 0.7);
+}
+
+.tm-lines button[aria-current='true']::before {
+  width: 44px;
+}
+
+.tm-lines span {
+  position: absolute;
+  inset: 20px 5px;
+  background: #c77dff;
+  transform-origin: left;
+  animation: tm-fill 3s linear both;
+}
+
+@keyframes tm-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (max-width: 767px) {
+  /* Only a sliver of the neighbours shows, which would cut their names */
+  .tm-slide:not([data-centre]) .tm-core__text {
+    opacity: 0;
+  }
+
+  .tm-dept {
+    margin-bottom: 44px;
+  }
+
+  .tm-dept__title {
+    margin-bottom: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-lines span {
+    animation: none;
+  }
+
+  .tm-slide:hover .tm-core,
+  .tm-slide:hover .tm-core img,
+  .tm-exec:hover img,
+  .tm-photo:hover img {
+    transform: none;
+  }
+
+  .tm-slide,
+  .tm-lines button::before,
+  .tm-exec,
+  .tm-exec:last-child:nth-child(odd) {
+    transition: none;
+  }
+}

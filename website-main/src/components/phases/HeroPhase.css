@@ -1,0 +1,74 @@
+/* Computers: the cracks are brightest around the IEEE WIE sticker and fade into
+   the background before the picture ends, so no edge can be seen */
+.hero-glass {
+  -webkit-mask-image: radial-gradient(ellipse 80% 78% at 78% 48%, #000 25%, rgba(0, 0, 0, 0.55) 60%, transparent 98%);
+  mask-image: radial-gradient(ellipse 80% 78% at 78% 48%, #000 25%, rgba(0, 0, 0, 0.55) 60%, transparent 98%);
+}
+
+.hero-glass--corner {
+  -webkit-mask-image: radial-gradient(ellipse 95% 95% at 0 100%, #000 30%, transparent);
+  mask-image: radial-gradient(ellipse 95% 95% at 0 100%, #000 30%, transparent);
+}
+
+/* Starts in line with the headline and ends before the sticker.
+   Shown at 75%, so the space it has is divided by 0.75. */
+.hero-journey {
+  width: min(1152px, (100vw - 110px) / 0.75);
+}
+
+@media (min-width: 1024px) {
+  .hero-journey {
+    width: min(1152px, (69vw - 80px) / 0.75);
+  }
+}
+
+/* Phones: the IEEE WIE sticker in the middle of the broken glass, as on computers */
+.hero-art {
+  position: relative;
+  display: grid;
+  grid-template: 100% / 100%; /* the glass is wider than the screen and must not push the sticker aside */
+  place-items: center;
+  width: 100vw;
+  height: clamp(300px, 88vw, 460px);
+  margin: 4px -1.5rem 28px;
+  opacity: 0;
+  transform: scale(0.94);
+  transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-art.is-ready {
+  opacity: 1;
+  transform: none;
+}
+
+.hero-art > img {
+  grid-area: 1 / 1;
+}
+
+.hero-art__glass {
+  width: min(122vw, 640px);
+  max-width: none;
+  opacity: 0.8;
+}
+
+.hero-art__name {
+  width: min(58vw, 310px);
+  filter: drop-shadow(0 14px 22px rgba(10, 0, 30, 0.55));
+  animation: hero-float 6s ease-in-out infinite alternate;
+}
+
+@keyframes hero-float {
+  from {
+    transform: translateY(5px);
+  }
+
+  to {
+    transform: translateY(-5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-art__name {
+    animation: none;
+  }
+}

@@ -1,0 +1,75 @@
+.g-filters {
+  position: relative;
+  z-index: 40;
+  padding: 20px 0 30px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.g-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.g-filters__list {
+  position: relative;
+  display: flex;
+  gap: 38px;
+  width: max-content;
+  margin: 0 auto;
+  padding: 0 6vw;
+}
+
+.g-filter {
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: rgba(245, 237, 251, 0.62);
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+
+.g-filter:hover,
+.g-filter[aria-pressed='true'] {
+  color: #fff;
+}
+
+.g-filter:focus-visible {
+  outline: 2px solid #c77dff;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* 100px wide, stretched to the width of the chosen tab */
+.g-filters__line {
+  position: absolute;
+  left: 0;
+  bottom: 4px;
+  width: 100px;
+  height: 2px;
+  background: #c77dff;
+  transform-origin: left;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 767px) {
+  .g-filters {
+    padding: 12px 0 20px;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 88%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 7%, #000 88%, transparent);
+  }
+
+  .g-filters__list {
+    gap: 28px;
+    padding: 0 8vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .g-filters__line {
+    transition: none;
+  }
+}

@@ -219,7 +219,7 @@ export const previousEvents: PreviousEvent[] = [
   {
     id: 77,
     title: 'FOR THE RECORD',
-    image: '/Events/for_the_record.avif',
+    image: '/Events/FOR_THE_RECORD.avif',
     category: 'GENERAL',
     date: '27 September 2024',
     location: 'Manipal University Jaipur',
@@ -259,7 +259,7 @@ export const previousEvents: PreviousEvent[] = [
   {
     id: 72,
     title: 'TECHEXPO',
-    image: '/Events/techexpo.avif',
+    image: '/Events/TECHEXPO.avif',
     category: 'CAREER / BUSINESS',
     date: '7 October 2024',
     location: 'Manipal University Jaipur',

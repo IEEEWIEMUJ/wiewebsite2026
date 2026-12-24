@@ -1,0 +1,11 @@
+# Lets browsers keep the pictures, so they open at once on the next visit
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/Gallery/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
+/Events/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
+/teams/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
+/blog-thumbs/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000

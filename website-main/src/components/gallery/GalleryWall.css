@@ -1,0 +1,110 @@
+.g-wall {
+  --light-x: -999px;
+  --light-y: -999px;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 62%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 62%, transparent);
+}
+
+.g-wall__slant {
+  position: absolute;
+  inset: -22% -14%;
+  display: flex;
+  gap: 16px;
+  transform: rotate(-9deg);
+}
+
+.g-wall__column {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Every photo carries its own bottom gap, so one copy is exactly 1/copies of the track */
+.g-wall__track {
+  animation: g-wall-drift 90s linear infinite;
+  will-change: transform;
+}
+
+.g-wall__track--down {
+  animation-direction: reverse;
+  animation-duration: 110s;
+}
+
+.g-wall__track img {
+  display: block;
+  width: 100%;
+  margin-bottom: 16px;
+  border-radius: 14px;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+.g-wall__track img.is-loaded {
+  opacity: 1;
+}
+
+@keyframes g-wall-drift {
+  to {
+    transform: translateY(calc(-100% / var(--copies)));
+  }
+}
+
+.g-wall__tint,
+.g-wall__shade,
+.g-wall__centre {
+  position: absolute;
+  inset: 0;
+  opacity: calc(1 - var(--reveal, 0)); /* full colour once the title's letters open */
+}
+
+/* Purple tint and darkening, with a soft opening around the light */
+.g-wall__tint,
+.g-wall__shade {
+  -webkit-mask-image: radial-gradient(circle 300px at var(--light-x) var(--light-y), transparent 15%, #000);
+  mask-image: radial-gradient(circle 300px at var(--light-x) var(--light-y), transparent 15%, #000);
+}
+
+.g-wall__tint {
+  background: #6a1fb0;
+  mix-blend-mode: color;
+}
+
+.g-wall__shade {
+  background: rgba(16, 0, 43, 0.62);
+}
+
+/* Keeps the title readable whatever passes behind it */
+.g-wall__centre {
+  background: radial-gradient(ellipse 46% 30% at 50% 50%, rgba(10, 0, 28, 0.82), rgba(10, 0, 28, 0.45) 55%, transparent);
+}
+
+@media (max-width: 767px) {
+  .g-wall__slant {
+    inset: -14% -28%;
+    gap: 10px;
+  }
+
+  .g-wall__track img {
+    margin-bottom: 10px;
+    border-radius: 10px;
+  }
+
+  .g-wall__shade {
+    background: rgba(16, 0, 43, 0.5);
+  }
+
+  .g-wall__centre {
+    background: radial-gradient(ellipse 85% 20% at 50% 50%, rgba(10, 0, 28, 0.85), rgba(10, 0, 28, 0.45) 55%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .g-wall__track {
+    animation: none;
+  }
+}

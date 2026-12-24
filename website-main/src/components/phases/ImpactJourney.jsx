@@ -57,12 +57,9 @@ const ImpactJourney = () => {
   return (
     <div className="relative w-full max-w-6xl mx-auto h-auto md:h-[280px] mt-8 md:mt-12 z-30 font-inter">
       {/* Header */}
-      <div className="impact-header absolute -top-6 left-[5%] flex flex-col items-start gap-1 opacity-0">
-        <h3 className="text-[#c77dff] text-xs md:text-sm font-semibold tracking-wider uppercase">
-          Our Impact Journey
-        </h3>
-        <div className="w-8 h-[2px] bg-[#c77dff] shadow-[0_0_8px_#c77dff]"></div>
-      </div>
+      <h2 className="impact-header md:absolute md:-top-14 md:left-0 font-black text-white text-[1.65rem] md:text-[2.3rem] leading-none tracking-tight opacity-0">
+        Our Impact <span className="text-[var(--mauve-magic,#c77dff)]">Journey</span>
+      </h2>
 
       {/* SVG Wave - Desktop Only */}
       <div className="impact-path hidden md:block absolute inset-0 w-full h-full pointer-events-none opacity-0">
@@ -97,9 +94,9 @@ const ImpactJourney = () => {
       </div>
 
       {/* Mobile Layout Container (Hidden on Desktop) */}
-      <div className="md:hidden relative flex flex-col w-full pt-6 px-4">
+      <div className="md:hidden relative flex flex-col w-full pt-7">
         {/* Mobile Vertical Line */}
-        <div className="absolute left-[39px] top-6 bottom-4 w-0.5 bg-gradient-to-b from-[#7b2cbf]/20 via-[#c77dff]/80 to-[#7b2cbf]/20 z-0 impact-path opacity-0"></div>
+        <div className="absolute left-[23px] top-7 bottom-4 w-0.5 bg-gradient-to-b from-[#7b2cbf]/20 via-[#c77dff]/80 to-[#7b2cbf]/20 z-0 impact-path opacity-0"></div>
 
         {/* Mobile Nodes */}
         {steps.map((step) => (

@@ -1,11 +1,19 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from 'react'
+import GalleryFilters from '../components/gallery/GalleryFilters'
+import GalleryHero from '../components/gallery/GalleryHero'
+import GalleryLightbox from '../components/gallery/GalleryLightbox'
+import { layoutPhotos } from '../components/gallery/photoLayout'
+import { blurOf } from '../data/galleryBlur'
+import { photoRatios } from '../components/gallery/photoRatios'
+import { useIsMobile } from '../hooks/useIsMobile'
 import './Gallery.css'
 
 /* ================================================================
    IMAGE DATA — real photos from /Gallery/
    Categories: flagship | workshops | celebrations | team
    ================================================================ */
-const CATEGORIES = [
+const FILTERS = [
+  { key: 'all', label: 'All Moments' },
   { key: 'moments', label: 'Moments' },
   { key: 'fun-moments', label: 'Fun Moments' },
   { key: 'elysium', label: 'Elysium' },
@@ -94,17 +102,70 @@ export const galleryPhotos = [
 ];
 
 
+// Small copies for grids and the home marquee
+export const thumbSrc = (src) => src.replace('/Gallery/', '/Gallery/thumbs/')
+
+// Screen-sized copies for the full-screen viewer; the originals are several MB
+export const viewSrc = (src) => src.replace('/Gallery/', '/Gallery/view/')
+
+const ratioOf = (photo) => photoRatios[photo.id]
+
+// A mix of events, group shots and candids for the wall behind the title
+const WALL_IDS = [
+  1, 8, 24, 7, 14, 32, 16, 5, 9, 58, 27, 21, 35, 44, 11,
+  12, 30, 53, 2, 37, 26, 48, 18, 60, 39, 40, 15, 74, 69, 28,
+]
+const wallPhotos = WALL_IDS
+  .map((id) => galleryPhotos.find((p) => p.id === id))
+  .filter(Boolean)
+  .map((p) => ({ id: p.id, src: thumbSrc(p.src), ratio: ratioOf(p) ?? 4 / 3 }))
+
+// Shown two columns wide. Each needs a 1400px copy in /Gallery/thumbs/large/
+const FEATURED_IDS = new Set([1, 9, 24, 28, 37, 44, 48, 57, 67, 73])
+const largeSrc = (src) => src.replace('/Gallery/', '/Gallery/thumbs/large/')
+
+const onScreen = (box) => box.bottom > 0 && box.top < window.innerHeight
+const GLIDE = { duration: 600, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+
 function Gallery() {
+  const isMobile = useIsMobile()
   const [activeFilter, setActiveFilter] = useState('all')
   const [lightboxIndex, setLightboxIndex] = useState(null) // index into visiblePhotos
-  const cardRefs = useRef([])
+  const cards = useRef(new Map()) // photo id -> card element
+  const previousBoxes = useRef(null) // where the cards were before a filter change
 
-  /* ---- filtered list ---- */
+  const gridRef = useRef(null)
+  const [gridWidth, setGridWidth] = useState(() => document.documentElement.clientWidth * 0.88)
+  const [loadedRatios, setLoadedRatios] = useState({}) // for photos missing from photoRatios
+
   const visiblePhotos = activeFilter === 'all'
     ? galleryPhotos
     : galleryPhotos.filter(p => p.cat === activeFilter)
 
-  /* ---- scroll-reveal via IntersectionObserver ---- */
+  const { boxes, height: gridHeight } = useMemo(() => layoutPhotos(
+    galleryPhotos
+      .filter((p) => activeFilter === 'all' || p.cat === activeFilter)
+      .map((p) => ({ id: p.id, ratio: ratioOf(p) ?? loadedRatios[p.id] ?? 4 / 3, featured: FEATURED_IDS.has(p.id) })),
+    gridWidth
+  ), [activeFilter, gridWidth, loadedRatios])
+
+  useLayoutEffect(() => {
+    const grid = gridRef.current
+    const update = () => setGridWidth(grid.clientWidth)
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(grid)
+    return () => observer.disconnect()
+  }, [])
+
+  const setCard = useCallback((id, el) => {
+    if (el) cards.current.set(id, el)
+    else cards.current.delete(id)
+  }, [])
+  const getCard = useCallback((id) => cards.current.get(id), [])
+  const closeLightbox = useCallback(() => setLightboxIndex(null), [])
+
+  /* ---- scroll-reveal ---- */
   useEffect(() => {
     const io = new IntersectionObserver(
       (entries) => {
@@ -117,162 +178,96 @@ function Gallery() {
       },
       { threshold: 0.12 }
     )
-    cardRefs.current.forEach(el => { if (el) io.observe(el) })
+    cards.current.forEach(el => io.observe(el))
     return () => io.disconnect()
   }, [activeFilter]) // re-run when filter changes (new DOM)
 
-  /* ---- lightbox keyboard nav ---- */
-  const closeLightbox = useCallback(() => setLightboxIndex(null), [])
-
-  useEffect(() => {
-    const onKey = (e) => {
-      if (lightboxIndex === null) return
-      if (e.key === 'Escape') closeLightbox()
-      if (e.key === 'ArrowLeft') setLightboxIndex(i => (i - 1 + visiblePhotos.length) % visiblePhotos.length)
-      if (e.key === 'ArrowRight') setLightboxIndex(i => (i + 1) % visiblePhotos.length)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [lightboxIndex, visiblePhotos.length, closeLightbox])
-
-  /* ---- helpers ---- */
-  const countFor = (key) =>
-    key === 'all' ? galleryPhotos.length : galleryPhotos.filter(p => p.cat === key).length
-
-  const lbPhoto = lightboxIndex !== null ? visiblePhotos[lightboxIndex] : null
+  /* ---- filter change: photos glide from their old place to the new one ---- */
+  useLayoutEffect(() => {
+    const before = previousBoxes.current
+    previousBoxes.current = null
+    if (!before || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    cards.current.forEach((el, id) => {
+      const from = before.get(id)
+      if (!from) return
+      const to = el.getBoundingClientRect()
+      if (!onScreen(from) && !onScreen(to)) return
+      el.classList.add('show')
+      el.animate(
+        onScreen(from)
+          ? [{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)` }, { transform: 'none' }]
+          : [{ opacity: 0, transform: 'scale(0.9)' }, { opacity: 1, transform: 'none' }],
+        GLIDE
+      )
+    })
+  }, [activeFilter])
 
   const handleFilterChange = (key) => {
+    if (key === activeFilter) return
+    const boxes = new Map()
+    cards.current.forEach((el, id) => boxes.set(id, el.getBoundingClientRect()))
+    previousBoxes.current = boxes
     setActiveFilter(key)
-    setLightboxIndex(null)
-    // reset show classes so new cards animate in
-    cardRefs.current = []
   }
 
   return (
     <div className="gallery-page">
 
       {/* ── Hero ── */}
-      <header className="g-hero">
-        <div className="g-hero-bottom-light" aria-hidden="true" />
-        <div className="g-hero-content">
-          <h1 className="g-title">GALLERY</h1>
-          <div className="g-infinity-container">
-            <svg viewBox="0 0 100 50" className="g-infinity-svg" preserveAspectRatio="xMidYMid meet">
-              <path
-                d="M50,25 C35,10 15,10 15,25 C15,40 35,40 50,25 C65,10 85,10 85,25 C85,40 65,40 50,25 Z"
-                className="g-infinity-path"
-              />
-              <path
-                d="M50,25 C35,10 15,10 15,25 C15,40 35,40 50,25 C65,10 85,10 85,25 C85,40 65,40 50,25 Z"
-                className="g-infinity-glow"
-              />
-            </svg>
-          </div>
-          <p className="g-subtitle">
-            Where every event becomes a memory and every moment tells our story.
-          </p>
-
-          {/* Scroll indicator */}
-          <div className="g-scroll-hint" aria-hidden="true">
-            <span>Scroll to explore</span>
-            <span className="g-scroll-arrow">↓</span>
-          </div>
-        </div>
-      </header>
+      <GalleryHero photos={isMobile ? wallPhotos.slice(0, 15) : wallPhotos} columns={isMobile ? 3 : 5} />
 
 
       {/* ── Filter bar ── */}
-      <div className="g-filter-bar" role="toolbar" aria-label="Filter gallery by category">
-        {[{ key: 'all', label: 'All Moments' }, ...CATEGORIES].map((c) => (
-          <button
-            key={c.key}
-            className={`g-chip${activeFilter === c.key ? ' active' : ''}`}
-            onClick={() => handleFilterChange(c.key)}
-            aria-pressed={activeFilter === c.key}
-          >
-            {c.label}
-            <span className="g-count">{countFor(c.key)}</span>
-          </button>
-        ))}
-      </div>
+      <GalleryFilters categories={FILTERS} active={activeFilter} onChange={handleFilterChange} />
 
       {/* ── Masonry grid ── */}
-      <main className="g-grid" id="gallery-grid">
-        {visiblePhotos.map((p, i) => (
+      <main ref={gridRef} className="g-grid" id="gallery-grid" style={{ height: gridHeight }}>
+        {visiblePhotos.map((p, i) => {
+          const { wide, ...box } = boxes.get(p.id)
+          return (
           <div
-            key={`${p.id}-${activeFilter}`}
-            ref={el => { cardRefs.current[i] = el }}
-            className="g-card"
+            key={p.id}
+            ref={el => setCard(p.id, el)}
+            className={`g-card${wide ? ' g-card--wide' : ''}`}
+            style={{ ...box, backgroundImage: blurOf(p.src) }}
             onClick={() => setLightboxIndex(i)}
             role="button"
             tabIndex={0}
             aria-label={`Open ${p.caption}`}
             onKeyDown={(e) => { if (e.key === 'Enter') setLightboxIndex(i) }}
           >
-            <img src={p.src} loading="lazy" alt={p.caption} />
-            <div className="g-card-zoom" aria-hidden="true">⤢</div>
+            <img
+              src={thumbSrc(p.src)}
+              srcSet={wide ? `${thumbSrc(p.src)} 720w, ${largeSrc(p.src)} 1400w` : undefined}
+              sizes={wide ? `${Math.round(box.width)}px` : undefined}
+              loading="lazy"
+              decoding="async"
+              alt={p.caption}
+              onLoad={ratioOf(p) ? undefined : (e) => {
+                const { naturalWidth, naturalHeight } = e.currentTarget
+                setLoadedRatios((r) => (r[p.id] ? r : { ...r, [p.id]: naturalWidth / naturalHeight }))
+              }}
+            />
             <div className="g-card-overlay">
-              <div className="g-card-info">
-                <div className="g-card-tag">
-                  {CATEGORIES.find(c => c.key === p.cat)?.label ?? p.cat}
-                </div>
-                <div className="g-card-caption">{p.caption}</div>
-                {p.description && (
-                  <div className="g-card-desc">{p.description}</div>
-                )}
-              </div>
+              <div className="g-card-caption">{p.caption}</div>
             </div>
           </div>
-        ))}
+          )
+        })}
       </main>
 
-      {/* ── Lightbox ── */}
-      <div
-        className={`g-lightbox${lbPhoto ? ' open' : ''}`}
-        id="gallery-lightbox"
-        onClick={(e) => { if (e.target === e.currentTarget) closeLightbox() }}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Image lightbox"
-      >
-        {lbPhoto && (
-          <div className="g-lb-inner">
-            <button
-              className="g-lb-close"
-              onClick={closeLightbox}
-              aria-label="Close lightbox"
-            >✕</button>
-
-            <button
-              className="g-lb-nav g-lb-prev"
-              onClick={() => setLightboxIndex(i => (i - 1 + visiblePhotos.length) % visiblePhotos.length)}
-              aria-label="Previous image"
-            >‹</button>
-
-            <img src={lbPhoto.src} alt={lbPhoto.caption} />
-
-            <button
-              className="g-lb-nav g-lb-next"
-              onClick={() => setLightboxIndex(i => (i + 1) % visiblePhotos.length)}
-              aria-label="Next image"
-            >›</button>
-
-            <div className="g-lb-meta">
-              {lbPhoto.caption}
-              {lbPhoto.description && ` — ${lbPhoto.description}`}
-              <span style={{ opacity: 0.55, marginLeft: 10 }}>
-                {lightboxIndex + 1} / {visiblePhotos.length}
-              </span>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* ── Footer strip ── */}
-      <footer className="g-footer">
-        © 2026 IEEE Women in Engineering — Manipal University Jaipur.
-        All frames, all filters, all real.
-      </footer>
+      {lightboxIndex !== null && (
+        <GalleryLightbox
+          photos={visiblePhotos}
+          index={lightboxIndex}
+          onIndexChange={setLightboxIndex}
+          onClose={closeLightbox}
+          getCard={getCard}
+          thumbSrc={thumbSrc}
+          viewSrc={viewSrc}
+          ratioOf={ratioOf}
+        />
+      )}
 
     </div>
   )

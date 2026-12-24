@@ -40,9 +40,9 @@ const SiteFooter = () => {
     { path: "/", label: "Home" },
     { path: "/events", label: "Events" },
     { path: "/team", label: "Our Team" },
-    { path: "/about", label: "About Us" },
     { path: "/gallery", label: "Gallery" },
     { path: "/blog", label: "Blogs" },
+    { path: "/about", label: "About Us" },
   ];
 
   return (
