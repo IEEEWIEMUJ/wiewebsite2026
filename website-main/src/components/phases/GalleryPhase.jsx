@@ -1,29 +1,19 @@
 import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import MarqueeGallery from '../MarqueeGallery';
+import '../mainButton.css';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useScrollStore } from '../../store/useScrollStore';
-import { galleryPhotos } from '../../pages/Gallery';
+import { galleryPhotos, thumbSrc, viewSrc } from '../../pages/Gallery';
 
 // Filter for "Fun Moments" category (cat: 'fun-moments')
 const funMomentsPhotos = galleryPhotos.filter(photo => photo.cat === 'fun-moments');
-
-// Since there are only 9 'fun-moments' photos, duplicate them to ensure a smooth, gapless marquee loop (~15+ needed)
-const marqueePhotos = funMomentsPhotos.length < 15 && funMomentsPhotos.length > 0
-  ? [...funMomentsPhotos, ...funMomentsPhotos]
-  : funMomentsPhotos;
-
-const galleryImages = marqueePhotos.map(photo => ({
-  src: photo.src,
-  alt: photo.caption
-}));
 
 const GalleryPhase = () => {
   const containerRef = useRef(null);
   const headingRef = useRef(null);
   const galleryRef = useRef(null);
-  const currentPhase = useScrollStore(state => state.currentPhase);
 
   useGSAP(() => {
     if (window.innerWidth < 768) {
@@ -54,13 +44,19 @@ const GalleryPhase = () => {
   }, { scope: containerRef });
 
   return (
-    <div ref={containerRef} className="w-full h-full relative flex flex-col items-center justify-center pt-[10vh] overflow-hidden pointer-events-none">
-      <div ref={headingRef} className="text-center mb-12 z-10 pt-12 lg:pt-16">
-        <h2 className="text-4xl md:text-5xl font-agdasima-bold text-white uppercase drop-shadow-lg tracking-wider">Moments</h2>
+    <div ref={containerRef} className="w-full h-full relative flex flex-col items-center justify-center md:pt-[10vh] max-md:pb-16 overflow-hidden pointer-events-none">
+      <div ref={headingRef} className="text-center mb-4 md:mb-5 z-10">
+        <h2 className="text-5xl md:text-6xl font-agdasima-bold text-white uppercase drop-shadow-lg tracking-wider">Moments</h2>
       </div>
 
       <div ref={galleryRef} className="w-full relative pointer-events-auto flex flex-col items-center">
-        <MarqueeGallery images={galleryImages} />
+        <MarqueeGallery photos={funMomentsPhotos} thumbSrc={thumbSrc} viewSrc={viewSrc} />
+        <Link
+          to="/gallery"
+          className="main-button mt-5"
+        >
+          View Gallery
+        </Link>
       </div>
     </div>
   );

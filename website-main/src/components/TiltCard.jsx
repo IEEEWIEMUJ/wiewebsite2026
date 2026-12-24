@@ -9,7 +9,7 @@ import {
 const ROTATION_RANGE = 32.5;
 const HALF_ROTATION_RANGE = 32.5 / 2;
 
-const TiltCard = ({ imageSrc, title, date }) => {
+const TiltCard = ({ imageSrc, largeSrc, blur, title, date }) => {
   const ref = useRef(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -52,10 +52,14 @@ const TiltCard = ({ imageSrc, title, date }) => {
         }}
         className="absolute inset-2 md:inset-3"
       >
-        <div className="absolute inset-0 w-full h-full rounded-xl overflow-hidden">
+        <div className="absolute inset-0 w-full h-full rounded-xl overflow-hidden bg-cover" style={{ backgroundImage: blur }}>
         <img 
-          src={imageSrc} 
+          src={imageSrc}
+          srcSet={`${imageSrc} 520w, ${largeSrc} 1200w`}
+          sizes="(max-width: 767px) 60vw, 17vw"
+          decoding="async"
           alt={title} 
+          loading="lazy"
           className="absolute inset-0 w-full h-full object-cover" 
         />
         {/* Gradient Scrim for Text Visibility */}

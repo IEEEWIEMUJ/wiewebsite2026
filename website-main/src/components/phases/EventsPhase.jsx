@@ -5,6 +5,8 @@ import { useScrollStore } from '../../store/useScrollStore';
 import TiltCard from '../TiltCard';
 
 import allEvents from '../../pages/eventsData';
+import { thumbSrc, viewSrc } from '../../pages/NewEvents/data/posterSrc';
+import { blurOf } from '../../data/eventsBlur';
 import { getSymmetricCenterReorderedEvents } from '../../utils/eventSortUtils';
 
 // Get the symmetrically reordered top 5 events and map their fields to match what TiltCard expects
@@ -12,7 +14,9 @@ const events = getSymmetricCenterReorderedEvents(allEvents).slice(0, 5).map((eve
   id: event.id,
   title: event.title,
   date: event.date,
-  imageSrc: event.image,
+  imageSrc: thumbSrc(event.image),
+  largeSrc: viewSrc(event.image),
+  blur: blurOf(event.image),
   aspectRatio: event.aspectRatio || "1/1.414"
 }));
 

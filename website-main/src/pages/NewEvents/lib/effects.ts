@@ -138,6 +138,8 @@ function initFanCards() {
   ];
 
   let activeIndex = 0;
+  // Tighter fan on narrow screens so the back cards aren't cut off
+  const fanScale = window.innerWidth < 768 ? 0.3 : 1;
 
   function updateDeck() {
     cards.forEach((card, index) => {
@@ -145,7 +147,10 @@ function initFanCards() {
       const positionStyle = deckPositions[relativePosition];
 
       (card as HTMLElement).style.zIndex = String(positionStyle.zIndex);
-      (card as HTMLElement).style.transform = positionStyle.transform;
+      (card as HTMLElement).style.transform = positionStyle.transform.replace(
+        /translateX\((\d+)px\)/,
+        (_, x) => `translateX(${Number(x) * fanScale}px)`,
+      );
       (card as HTMLElement).style.filter = positionStyle.filter;
 
       const overlay = card.querySelector('.card-overlay');

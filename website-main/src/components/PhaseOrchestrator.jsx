@@ -1,14 +1,18 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useRef } from 'react';
 import { useScrollStore } from '../store/useScrollStore';
 import HeroPhase from './phases/HeroPhase';
 import AboutPhase from './phases/AboutPhase';
-import EventsPhase from './phases/EventsPhase';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
+import { useIsMobile } from '../hooks/useIsMobile';
 
-
-import BlogsPhase from './phases/BlogsPhase';
-import GalleryPhase from './phases/GalleryPhase';
+// Below the fold: kept out of the first download, fetched right after the hero mounts
+const loadEvents = () => import('./phases/EventsPhase');
+const loadBlogs = () => import('./phases/BlogsPhase');
+const loadGallery = () => import('./phases/GalleryPhase');
+const EventsPhase = lazy(loadEvents);
+const BlogsPhase = lazy(loadBlogs);
+const GalleryPhase = lazy(loadGallery);
 
 // PhaseOrchestrator owns the master list of phases
 const PHASES = [
@@ -26,15 +30,12 @@ const PhaseOrchestrator = () => {
   const isScrollLocked = useScrollStore(state => state.isScrollLocked);
   const rafRef = useRef(null);
 
-  const [isMobile, setIsMobile] = useState(false);
+  const isMobile = useIsMobile();
   const phaseRefs = useRef([]);
   const tlRef = useRef(null);
 
   useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
+    [loadEvents, loadBlogs, loadGallery].forEach((load) => load().catch(() => {}));
   }, []);
 
   useGSAP(() => {
@@ -83,17 +84,8 @@ const PhaseOrchestrator = () => {
     });
 
     return () => unsubscribe();
-  }, [currentPhase]);
+  }, [currentPhase, isMobile]);
 
-
-  useEffect(() => {
-    return () => {
-      console.time('PhaseOrchestrator unmount');
-      // Adding a synchronous wait just in case to ensure we capture the whole teardown phase,
-      // but standard console.time/timeEnd around the unmount should give us a good idea.
-      console.timeEnd('PhaseOrchestrator unmount');
-    };
-  }, []);
 
   useEffect(() => {
     if (isScrollLocked) {
@@ -108,7 +100,12 @@ const PhaseOrchestrator = () => {
   }, [isScrollLocked]);
 
   useEffect(() => {
-    if (PHASES.length === 0) return;
+    // Mobile is a normal scrolling page, so there are no phases to track
+    if (isMobile) {
+      setCurrentPhase(0);
+      setPhaseProgress(0);
+      return;
+    }
 
     const clamp = (val, min, max) => Math.min(Math.max(val, min), max);
 
@@ -146,16 +143,16 @@ const PhaseOrchestrator = () => {
         cancelAnimationFrame(rafRef.current);
       }
     };
-  }, [setCurrentPhase, setPhaseProgress]);
-
-  const ActivePhaseComponent = PHASES[currentPhase];
+  }, [isMobile, setCurrentPhase, setPhaseProgress]);
 
   if (isMobile) {
     return (
       <div className="flex flex-col w-full h-auto overflow-hidden">
         {PHASES.map((PhaseComponent, index) => (
-          <div key={index} className="w-full relative min-h-[100dvh]">
-            <PhaseComponent />
+          <div key={index} className={`w-full relative ${index === 0 ? 'min-h-[100dvh]' : ''}`}>
+            <Suspense fallback={null}>
+              <PhaseComponent />
+            </Suspense>
           </div>
         ))}
       </div>
@@ -186,7 +183,9 @@ const PhaseOrchestrator = () => {
                 opacity: 0, // GSAP fromTo takes over immediately
               }}
             >
-              <PhaseComponent />
+              <Suspense fallback={null}>
+                <PhaseComponent />
+              </Suspense>
             </div>
           );
         })}

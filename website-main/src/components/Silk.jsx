@@ -1,125 +1,113 @@
-/* eslint-disable react/no-unknown-property */
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { forwardRef, useRef, useMemo, useLayoutEffect, useEffect } from 'react';
-import { Color } from 'three';
+import { useEffect, useRef } from 'react';
 
-const hexToNormalizedRGB = hex => {
-  hex = hex.replace('#', '');
-  return [
-    parseInt(hex.slice(0, 2), 16) / 255,
-    parseInt(hex.slice(2, 4), 16) / 255,
-    parseInt(hex.slice(4, 6), 16) / 255
-  ];
-};
-
-const vertexShader = `
+const VERTEX = `
+attribute vec2 a;
 varying vec2 vUv;
-varying vec3 vPosition;
-
 void main() {
-  vPosition = position;
-  vUv = uv;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-}
-`;
+  vUv = a * .5 + .5;
+  gl_Position = vec4(a, 0., 1.);
+}`;
 
-const fragmentShader = `
+const FRAGMENT = `
+precision highp float;
 varying vec2 vUv;
-varying vec3 vPosition;
+uniform float uTime, uSpeed, uScale, uRotation, uNoise;
+uniform vec3 uColor;
 
-uniform float uTime;
-uniform vec3  uColor;
-uniform float uSpeed;
-uniform float uScale;
-uniform float uRotation;
-uniform float uNoiseIntensity;
-
-const float e = 2.71828182845904523536;
-
-float noise(vec2 texCoord) {
-  float G = e;
-  vec2  r = (G * sin(G * texCoord));
-  return fract(r.x * r.y * (1.0 + texCoord.x));
-}
-
-vec2 rotateUvs(vec2 uv, float angle) {
-  float c = cos(angle);
-  float s = sin(angle);
-  mat2  rot = mat2(c, -s, s, c);
-  return rot * uv;
+float noise(vec2 p) {
+  vec2 r = 2.718281828 * sin(2.718281828 * p);
+  return fract(r.x * r.y * (1. + p.x));
 }
 
 void main() {
-  float rnd        = noise(gl_FragCoord.xy);
-  vec2  uv         = rotateUvs(vUv * uScale, uRotation);
-  vec2  tex        = uv * uScale;
-  float tOffset    = uSpeed * uTime;
+  float c = cos(uRotation), s = sin(uRotation);
+  vec2 tex = mat2(c, -s, s, c) * (vUv * uScale) * uScale;
+  float t = uSpeed * uTime;
+  tex.y += .03 * sin(8. * tex.x - t);
+  float pattern = .6 + .4 * sin(5. * (tex.x + tex.y + cos(3. * tex.x + 5. * tex.y) + .02 * t)
+    + sin(20. * (tex.x + tex.y - .1 * t)));
+  vec3 colour = uColor * pattern - noise(gl_FragCoord.xy) / 15. * uNoise;
+  gl_FragColor = vec4(colour, 1.);
+}`;
 
-  tex.y += 0.03 * sin(8.0 * tex.x - tOffset);
+const FRAME = 1000 / 40; // the folds drift slowly, so more frames than this can't be seen
 
-  float pattern = 0.6 +
-                  0.4 * sin(5.0 * (tex.x + tex.y +
-                                   cos(3.0 * tex.x + 5.0 * tex.y) +
-                                   0.02 * tOffset) +
-                           sin(20.0 * (tex.x + tex.y - 0.1 * tOffset)));
+const toRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 
-  vec4 col = vec4(uColor, 1.0) * vec4(pattern) - rnd / 15.0 * uNoiseIntensity;
-  col.a = 1.0;
-  gl_FragColor = col;
-}
-`;
-
-const SilkPlane = forwardRef(function SilkPlane({ uniforms }, ref) {
-  const { viewport } = useThree();
-
-  useLayoutEffect(() => {
-    if (ref.current) {
-      ref.current.scale.set(viewport.width, viewport.height, 1);
-    }
-  }, [ref, viewport]);
-
-  useFrame((_, delta) => {
-    ref.current.material.uniforms.uTime.value += 0.1 * delta;
-  });
+/** Slowly moving purple folds behind every page. Drawn directly, so it needs no 3D library. */
+export default function Silk({ speed = 5, scale = 1, color = '#7b7481', noiseIntensity = 1.5, rotation = 0 }) {
+  const canvasRef = useRef(null);
 
   useEffect(() => {
-    return () => {
-      if (ref.current) {
-        if (ref.current.geometry) ref.current.geometry.dispose();
-        if (ref.current.material) ref.current.material.dispose();
-      }
+    const canvas = canvasRef.current;
+    const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false });
+    if (!gl) return undefined; // the plain gradient behind stays visible
+
+    const program = gl.createProgram();
+    [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]].forEach(([type, source]) => {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+    });
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      canvas.style.display = 'none';
+      return undefined;
+    }
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(program, 'a');
+    gl.enableVertexAttribArray(a);
+    gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+
+    const at = (name) => gl.getUniformLocation(program, name);
+    gl.uniform1f(at('uSpeed'), speed);
+    gl.uniform1f(at('uScale'), scale);
+    gl.uniform1f(at('uRotation'), rotation);
+    gl.uniform1f(at('uNoise'), noiseIntensity);
+    gl.uniform3fv(at('uColor'), toRgb(color));
+    const uTime = at('uTime');
+
+    let frame;
+    let last = 0;
+    let time = 0;
+    const draw = () => {
+      gl.uniform1f(uTime, time);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
-  }, [ref]);
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+      canvas.width = Math.round(canvas.clientWidth * dpr);
+      canvas.height = Math.round(canvas.clientHeight * dpr);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      draw();
+    };
+    const tick = (now) => {
+      frame = requestAnimationFrame(tick);
+      const passed = now - last;
+      if (passed < FRAME - 2) return;
+      last = now;
+      time += Math.min(passed, 100) / 10000;
+      draw();
+    };
+    resize();
+    frame = requestAnimationFrame(tick);
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+    const onLost = () => {
+      cancelAnimationFrame(frame);
+      canvas.style.display = 'none';
+    };
+    canvas.addEventListener('webglcontextlost', onLost);
 
-  return (
-    <mesh ref={ref}>
-      <planeGeometry args={[1, 1, 1, 1]} />
-      <shaderMaterial uniforms={uniforms} vertexShader={vertexShader} fragmentShader={fragmentShader} />
-    </mesh>
-  );
-});
-SilkPlane.displayName = 'SilkPlane';
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      canvas.removeEventListener('webglcontextlost', onLost);
+    };
+  }, [speed, scale, color, noiseIntensity, rotation]);
 
-const Silk = ({ speed = 5, scale = 1, color = '#7B7481', noiseIntensity = 1.5, rotation = 0 }) => {
-  const meshRef = useRef();
-
-  const uniforms = useMemo(
-    () => ({
-      uSpeed: { value: speed },
-      uScale: { value: scale },
-      uNoiseIntensity: { value: noiseIntensity },
-      uColor: { value: new Color(...hexToNormalizedRGB(color)) },
-      uRotation: { value: rotation },
-      uTime: { value: 0 }
-    }),
-    [speed, scale, noiseIntensity, color, rotation]
-  );
-
-  return (
-    <Canvas key="silk-canvas" dpr={[1, 1.5]} frameloop="always">
-      <SilkPlane ref={meshRef} uniforms={uniforms} />
-    </Canvas>
-  );
-};
-
-export default Silk;
+  return <canvas ref={canvasRef} style={{ display: 'block', width: '100%', height: '100%' }} />;
+}

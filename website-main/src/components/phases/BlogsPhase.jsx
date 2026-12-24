@@ -2,6 +2,8 @@ import React, { useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useScrollStore } from '../../store/useScrollStore';
+import { useIsMobile } from '../../hooks/useIsMobile';
+import BlogSlider from '../BlogSlider';
 import CardSwap, { Card } from '../CardSwap';
 
 import { blogData } from '../../pages/Blog';
@@ -21,13 +23,10 @@ const BlogsPhase = () => {
   const containerRef = useRef(null);
   const headingRef = useRef(null);
   const cardSwapRef = useRef(null);
-  const currentPhase = useScrollStore(state => state.currentPhase);
+  const isMobile = useIsMobile();
 
   useGSAP(() => {
-    if (window.innerWidth < 768) {
-      gsap.set([headingRef.current, cardSwapRef.current], { opacity: 1, y: 0 });
-      return;
-    }
+    if (isMobile) return;
 
     gsap.set(headingRef.current, { opacity: 0, y: 40 });
     gsap.set(cardSwapRef.current, { opacity: 0, y: 40 });
@@ -51,7 +50,21 @@ const BlogsPhase = () => {
     });
 
     return () => unsubscribe();
-  }, { scope: containerRef });
+  }, { scope: containerRef, dependencies: [isMobile] });
+
+  if (isMobile) {
+    return (
+      <div className="w-full px-8 pt-6 pb-16 flex flex-col items-center text-center overflow-hidden">
+        <h2 className="text-5xl font-bold font-agdasima-bold text-white uppercase tracking-wider leading-[1.1]">
+          Our Blogs
+        </h2>
+        <p className="mt-3 text-xl text-[var(--mauve-magic,#c77dff)] font-agdasima-bold uppercase tracking-wide">
+          Where curiosity meets innovation.
+        </p>
+        <BlogSlider blogs={blogs} />
+      </div>
+    );
+  }
 
   return (
     <div ref={containerRef} className="w-full h-full relative flex flex-col md:flex-row items-center justify-between p-8 lg:p-20 overflow-hidden">

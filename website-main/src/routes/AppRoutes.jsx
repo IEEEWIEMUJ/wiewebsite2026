@@ -1,19 +1,15 @@
+import { Suspense } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
-import { AnimatePresence } from "framer-motion";
 
 import Home from "../pages/Home";
-import Events from "../pages/NewEvents/App";
-import About from "../pages/About";
-import Team from "../pages/Team";
-import Gallery from "../pages/Gallery";
-import Blog from "../pages/Blog";
+import { Events, About, Team, Gallery, Blog } from "./pages";
 
 
 export default function AppRoutes() {
   const location = useLocation();
 
   return (
-
+    <Suspense fallback={<div className="min-h-screen" />}>
     <Routes location={location}>
       <Route path="/" element={<Home />} />
       <Route path="/events" element={<Events />} />
@@ -22,6 +18,6 @@ export default function AppRoutes() {
       <Route path="/gallery" element={<Gallery />} />
       <Route path="/blog" element={<Blog />} />
     </Routes>
-
+    </Suspense>
   );
 }

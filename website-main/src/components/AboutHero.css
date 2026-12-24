@@ -1,0 +1,277 @@
+.about-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: calc(100svh - 96px);
+  padding: 8px 24px 64px;
+}
+
+.about-hero-inner {
+  display: grid;
+  gap: 40px;
+  align-items: center;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* ---------- Text ---------- */
+.about-copy {
+  text-align: center;
+}
+
+.about-title {
+  margin: 0 0 18px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(2rem, 9.4vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: transparent;
+  background: linear-gradient(180deg, #f0d4ff, #b46cf7);
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+.about-title span {
+  display: block;
+  white-space: nowrap;
+}
+
+.about-place {
+  margin: 0 0 18px;
+  font-size: clamp(1.15rem, 1.6vw, 1.5rem);
+  font-weight: 600;
+  color: #ecd6ff;
+}
+
+.about-text {
+  max-width: 440px;
+  margin: 0 auto 32px;
+  font-size: clamp(1rem, 1.2vw, 1.125rem);
+  line-height: 1.7;
+  color: #d3aef5;
+  text-wrap: pretty;
+}
+
+/* ---------- Picture: everything is placed from the centre of the globe (50, 43) ---------- */
+.about-stage {
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, 108svh);
+  min-width: min(100%, 300px);
+  aspect-ratio: 100 / 75;
+  margin: 0 auto;
+}
+
+.about-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0 8%;
+  background: radial-gradient(closest-side, rgba(157, 78, 221, 0.42), rgba(123, 44, 191, 0.16) 55%, transparent);
+}
+
+.about-word {
+  position: absolute;
+  inset: 8.5cqw 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 19cqw;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 15.4cqw;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  user-select: none;
+}
+
+.about-word span {
+  color: transparent;
+  background: linear-gradient(180deg, #e9bfff 15%, #a65cf0 60%, #6a21b5 95%);
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+.about-word span:first-child {
+  text-align: right;
+}
+
+.about-tagline {
+  position: absolute;
+  top: 3.4cqw;
+  right: 7.8cqw;
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(13px, 2.9cqw, 26px);
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #ecd6ff;
+}
+
+/* The ring sits behind her and fades out before the big letters */
+.about-ring {
+  position: absolute;
+  left: 20cqw;
+  top: 13cqw;
+  width: 60cqw;
+  height: 60cqw;
+  border-radius: 50%;
+  overflow: hidden;
+  background: rgba(199, 125, 255, 0.25);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px), #000 calc(100% - 1px), transparent), linear-gradient(transparent 17%, #000 27%);
+  -webkit-mask-composite: source-in;
+  mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px), #000 calc(100% - 1px), transparent), linear-gradient(transparent 17%, #000 27%);
+  mask-composite: intersect;
+}
+
+.about-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(transparent 70%, #ecd0ff);
+  animation: about-turn 20s linear infinite;
+}
+
+.about-woman {
+  position: absolute;
+  left: 25.13cqw;
+  top: -2.55cqw;
+  width: 49.6cqw;
+  aspect-ratio: 650 / 1060;
+  pointer-events: none;
+}
+
+.about-woman canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.about-woman canvas.is-ready {
+  opacity: 1;
+}
+
+/* Only when the moving version cannot run */
+.about-woman-still {
+  position: absolute;
+  left: -32.4cqw;
+  top: -14cqw;
+  width: 129.1cqw;
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 66%, rgba(0, 0, 0, 0.5) 76%, transparent 88%);
+  mask-image: linear-gradient(to bottom, #000 66%, rgba(0, 0, 0, 0.5) 76%, transparent 88%);
+}
+
+/* ---------- Topics: each one lights up as the light on the ring reaches it ---------- */
+.about-topics {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .about-topics {
+    display: block;
+  }
+}
+
+.about-topic {
+  --size: clamp(38px, 6cqw, 52px);
+  position: absolute;
+  top: calc(var(--y) * 1cqw - var(--size) / 2);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(12px, 1.75cqw, 15px);
+  font-weight: 600;
+  white-space: nowrap;
+  color: #dcb8ff;
+}
+
+.about-topic.is-left {
+  right: calc(100% - var(--x) * 1cqw - var(--size) / 2);
+  flex-direction: row-reverse;
+}
+
+.about-topic.is-right {
+  left: calc(var(--x) * 1cqw - var(--size) / 2);
+}
+
+.about-topic i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #41157a;
+  color: #ecd6ff;
+}
+
+.about-topic i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #a65cf0, #6a21b5);
+  box-shadow: 0 0 26px rgba(180, 108, 247, 0.55);
+  opacity: 0;
+  animation: about-lit 20s linear infinite;
+  animation-delay: var(--delay);
+}
+
+.about-topic svg {
+  position: relative;
+  width: 44%;
+  height: 44%;
+}
+
+@keyframes about-turn {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes about-lit {
+  0% { opacity: 1; }
+  16%, 96% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@media (min-width: 1024px) {
+  .about-hero {
+    padding-inline: 48px;
+  }
+
+  .about-hero-inner {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  }
+
+  .about-copy {
+    text-align: left;
+  }
+
+  .about-title {
+    font-size: clamp(2.2rem, 3.8vw, 4.1rem);
+  }
+
+  .about-text {
+    margin-inline: 0;
+  }
+}
+
+@media (max-width: 479px) {
+  .about-tagline {
+    right: 0;
+    font-size: clamp(11.5px, 3.8cqw, 16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-ring::before,
+  .about-topic i::before {
+    animation: none;
+  }
+}

@@ -1,0 +1,68 @@
+/* Taller than the screen: the extra height is how far you scroll while the stage stays put */
+.g-hero {
+  position: relative;
+  z-index: 1;
+  height: 220vh;
+  margin-top: -6rem;
+}
+
+.g-stage {
+  --reveal: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  padding: 6rem 6vw 0;
+}
+
+.g-title-windows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .g-hero {
+    height: 190vh;
+  }
+}
+
+.g-title {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  position: relative;
+  font-size: clamp(min(52px, 16.2vw), 11vw, 176px);
+  line-height: 1.1;
+  background: linear-gradient(180deg, #fff 30%, #ecd4ff 62%, #c77dff 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: -0.015em;
+  padding: 0 0.08em; /* room for the tip of the Y, which the gradient would otherwise cut */
+  margin: 0;
+  filter: drop-shadow(0 6px 22px rgba(16, 0, 43, 0.75)) drop-shadow(0 0 34px rgba(157, 78, 221, 0.55));
+  animation: g-title-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes g-title-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .g-hero {
+    height: 100vh;
+  }
+
+  .g-title {
+    animation: none;
+  }
+}

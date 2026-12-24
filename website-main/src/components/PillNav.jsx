@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useScrollStore } from '../store/useScrollStore';
 import { useGSAP } from '@gsap/react';
+import { useIsMobile } from '../hooks/useIsMobile';
 import { Link } from 'react-router-dom';
 import { gsap } from 'gsap';
+import MobileMenu from './MobileMenu';
 import './PillNav.css';
 
 const PillNav = ({
@@ -22,11 +24,18 @@ const PillNav = ({
 }) => {
   const location = useLocation();
   const isHome = location.pathname === '/';
+  const isMobile = useIsMobile();
   const currentPhase = useScrollStore(state => state.currentPhase);
   const pillNavWrapperRef = useRef(null);
   const tlRef = useRef(null);
 
   useGSAP(() => {
+    if (isMobile) {
+      // Full-width bar on phones: logo on the left, menu button on the right
+      gsap.set(pillNavWrapperRef.current, { left: 0, xPercent: 0, scale: 1 });
+      return;
+    }
+
     if (!isHome || !pillNavWrapperRef.current) {
       gsap.set(pillNavWrapperRef.current, { left: '50%', xPercent: -50, scale: 1 });
       return;
@@ -65,24 +74,30 @@ const PillNav = ({
       }
     });
     return () => unsubscribe();
-  }, [currentPhase, isHome]);
+  }, [currentPhase, isHome, isMobile]);
 
   const lastScrollYRef = useRef(0);
   const scrollTweenRef = useRef(null);
 
   useEffect(() => {
-    if (isHome || !pillNavWrapperRef.current) return;
+    if ((isHome && !isMobile) || !pillNavWrapperRef.current) return;
+    lastScrollYRef.current = window.scrollY;
+    let shown = true;
 
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
+      const moved = currentScrollY - lastScrollYRef.current;
+      if (isMobile && currentScrollY > 100 && Math.abs(moved) < 8) return; // ignore tiny shakes
+      lastScrollYRef.current = currentScrollY;
 
-      if (currentScrollY <= 100) {
-        if (scrollTweenRef.current) scrollTweenRef.current.kill();
-        scrollTweenRef.current = gsap.to(pillNavWrapperRef.current, { yPercent: 0, opacity: 1, duration: 0.3, ease: 'power2.out' });
-      } else {
-        if (scrollTweenRef.current) scrollTweenRef.current.kill();
-        scrollTweenRef.current = gsap.to(pillNavWrapperRef.current, { yPercent: -150, opacity: 0, duration: 0.3, ease: 'power2.out' });
-      }
+      // On phones the bar also comes back as soon as you scroll up
+      const show = currentScrollY <= 100 || (isMobile && moved < 0);
+      if (show === shown) return; // already there: nothing to animate
+      shown = show;
+      if (scrollTweenRef.current) scrollTweenRef.current.kill();
+      scrollTweenRef.current = gsap.to(pillNavWrapperRef.current, {
+        yPercent: show ? 0 : -150, opacity: show ? 1 : 0, duration: 0.3, ease: 'power2.out'
+      });
     };
 
     gsap.set(pillNavWrapperRef.current, { yPercent: 0, opacity: 1 });
@@ -93,47 +108,25 @@ const PillNav = ({
       if (scrollTweenRef.current) scrollTweenRef.current.kill();
       if (pillNavWrapperRef.current) gsap.set(pillNavWrapperRef.current, { yPercent: 0, opacity: 1 });
     };
-  }, [isHome]);
+  }, [isHome, isMobile]);
 
   const resolvedPillTextColor = pillTextColor ?? baseColor;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const isMobileMenuOpenRef = useRef(isMobileMenuOpen);
-  useEffect(() => {
-    isMobileMenuOpenRef.current = isMobileMenuOpen;
-  }, [isMobileMenuOpen]);
+  const closeMobileMenu = useCallback(() => setIsMobileMenuOpen(false), []);
 
-  useEffect(() => {
-    // If the path changes and the menu is open on mobile, close it
-    if (window.innerWidth <= 767 && isMobileMenuOpenRef.current) {
-      // simulate closing
-      setIsMobileMenuOpen(false);
-      const hamburger = hamburgerRef.current;
-      const menu = mobileMenuRef.current;
-      if (hamburger) {
-        const lines = hamburger.querySelectorAll('.hamburger-line');
-        gsap.to(lines[0], { rotation: 0, y: 0, duration: 0.3, ease });
-        gsap.to(lines[1], { rotation: 0, y: 0, duration: 0.3, ease });
-      }
-      if (menu) {
-        gsap.to(menu, {
-          opacity: 0, y: 10, scaleY: 1, duration: 0.2, ease, transformOrigin: 'top center',
-          onComplete: () => gsap.set(menu, { visibility: 'hidden' })
-        });
-      }
-    }
-  }, [location.pathname, ease]);
+  // Close it when the page changes (also with the back button) or the screen gets wide
+  useEffect(() => { setIsMobileMenuOpen(false); }, [location.pathname, isMobile]);
 
   const circleRefs = useRef([]);
   const tlRefs = useRef([]);
   const activeTweenRefs = useRef([]);
   const logoImgRef = useRef(null);
   const logoTweenRef = useRef(null);
-  const hamburgerRef = useRef(null);
-  const mobileMenuRef = useRef(null);
   const navItemsRef = useRef(null);
   const logoRef = useRef(null);
 
-  useEffect(() => {
+  // Layout effect: the start state is applied before the first paint, so the nav doesn't flash
+  useLayoutEffect(() => {
     const layout = () => {
       circleRefs.current.forEach(circle => {
         if (!circle?.parentElement) return;
@@ -192,32 +185,11 @@ const PillNav = ({
       document.fonts.ready.then(layout).catch(() => { });
     }
 
-    const menu = mobileMenuRef.current;
-    if (menu) {
-      gsap.set(menu, { visibility: 'hidden', opacity: 0, scaleY: 1 });
-    }
-
     if (initialLoadAnimation) {
       const logo = logoRef.current;
       const navItems = navItemsRef.current;
 
-      if (logo) {
-        gsap.set(logo, { scale: 0 });
-        gsap.to(logo, {
-          scale: 1,
-          duration: 0.6,
-          ease
-        });
-      }
-
-      if (navItems) {
-        gsap.set(navItems, { width: 0, overflow: 'hidden' });
-        gsap.to(navItems, {
-          width: 'auto',
-          duration: 0.6,
-          ease
-        });
-      }
+      gsap.fromTo([logo, navItems].filter(Boolean), { opacity: 0 }, { opacity: 1, duration: 0.3, ease });
     }
 
     return () => window.removeEventListener('resize', onResize);
@@ -259,53 +231,7 @@ const PillNav = ({
   };
 
   const toggleMobileMenu = () => {
-    const newState = !isMobileMenuOpen;
-    setIsMobileMenuOpen(newState);
-
-    const hamburger = hamburgerRef.current;
-    const menu = mobileMenuRef.current;
-
-    if (hamburger) {
-      const lines = hamburger.querySelectorAll('.hamburger-line');
-      if (newState) {
-        gsap.to(lines[0], { rotation: 45, y: 3, duration: 0.3, ease });
-        gsap.to(lines[1], { rotation: -45, y: -3, duration: 0.3, ease });
-      } else {
-        gsap.to(lines[0], { rotation: 0, y: 0, duration: 0.3, ease });
-        gsap.to(lines[1], { rotation: 0, y: 0, duration: 0.3, ease });
-      }
-    }
-
-    if (menu) {
-      if (newState) {
-        gsap.set(menu, { visibility: 'visible' });
-        gsap.fromTo(
-          menu,
-          { opacity: 0, y: 10, scaleY: 1 },
-          {
-            opacity: 1,
-            y: 0,
-            scaleY: 1,
-            duration: 0.3,
-            ease,
-            transformOrigin: 'top center'
-          }
-        );
-      } else {
-        gsap.to(menu, {
-          opacity: 0,
-          y: 10,
-          scaleY: 1,
-          duration: 0.2,
-          ease,
-          transformOrigin: 'top center',
-          onComplete: () => {
-            gsap.set(menu, { visibility: 'hidden' });
-          }
-        });
-      }
-    }
-
+    setIsMobileMenuOpen((open) => !open);
     onMobileMenuClick?.();
   };
 
@@ -327,7 +253,7 @@ const PillNav = ({
   };
 
   return (
-    <div ref={pillNavWrapperRef} className="fixed z-[60] pointer-events-auto" style={{ top: '2rem' }}>
+    <div ref={pillNavWrapperRef} className="fixed z-[60] pointer-events-none max-md:w-full" style={{ top: '2rem' }}>
       <div className="pill-nav-container">
         <nav className={`pill-nav ${className}`} aria-label="Primary" style={cssVars}>
           {isRouterLink(items?.[0]?.href) ? (
@@ -414,49 +340,21 @@ const PillNav = ({
           </div>
 
           <button
-            className="mobile-menu-button mobile-only"
+            type="button"
+            className={`mobile-menu-button mobile-only${isMobileMenuOpen ? ' is-open' : ''}`}
             onClick={toggleMobileMenu}
-            aria-label="Toggle menu"
-            ref={hamburgerRef}
+            aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-menu"
           >
             <span className="hamburger-line" />
             <span className="hamburger-line" />
           </button>
         </nav>
 
-        <div className="mobile-menu-popover mobile-only" ref={mobileMenuRef} style={cssVars}>
-          <ul className="mobile-menu-list">
-            {items.map((item, i) => (
-              <li key={item.href || `mobile-item-${i}`}>
-                {isRouterLink(item.href) ? (
-                  <Link
-                    to={item.href}
-                    className={`mobile-menu-link${activeHref === item.href ? ' is-active' : ''}`}
-                    onClick={() => {
-                      if (window.innerWidth <= 767 && isMobileMenuOpen) {
-                        toggleMobileMenu();
-                      }
-                    }}
-                  >
-                    {item.label}
-                  </Link>
-                ) : (
-                  <a
-                    href={item.href}
-                    className={`mobile-menu-link${activeHref === item.href ? ' is-active' : ''}`}
-                    onClick={() => {
-                      if (window.innerWidth <= 767 && isMobileMenuOpen) {
-                        toggleMobileMenu();
-                      }
-                    }}
-                  >
-                    {item.label}
-                  </a>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
+        {isMobile && (
+          <MobileMenu items={items} activeHref={activeHref} open={isMobileMenuOpen} onClose={closeMobileMenu} />
+        )}
       </div>
     </div>
   );
