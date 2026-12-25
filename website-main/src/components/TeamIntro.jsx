@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import landingWide from '../assets/teams_landing_wide.webp';
 import landingSmall from '../assets/teams_landing_small.webp';
 import { useScrollStore } from '../store/useScrollStore';
+import { preloaderOpening } from '../lib/preloader';
 import { createWave } from './introWave';
 import './TeamIntro.css';
 
@@ -60,7 +61,7 @@ const TeamIntro = ({ onComplete }) => {
         landingImage.decode().then(() => true, () => false),
         wait(MAX_PHOTO_WAIT).then(() => false),
       ]);
-      await whenQuiet();
+      await Promise.all([whenQuiet(), preloaderOpening]);
       if (cancelled) return;
       const draw = loaded ? createWave(canvas, landingImage) : null;
       if (draw) {
