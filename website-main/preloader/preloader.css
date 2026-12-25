@@ -1,0 +1,31 @@
+#preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 10000; /* above the Team and Blogs openings */
+  display: grid;
+  place-items: center;
+}
+
+#preloader[hidden] {
+  display: none;
+}
+
+#preloader-ground {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, #240046, #10002b 70%);
+  will-change: opacity;
+}
+
+#preloader-logo {
+  position: relative;
+  display: block;
+  width: min(400px, 67vw, 70vh);
+  aspect-ratio: 1522 / 1190;
+  will-change: transform;
+}
+
+/* The page's own opening waits until the preloader lifts */
+.preloading #root * {
+  animation-play-state: paused !important;
+}

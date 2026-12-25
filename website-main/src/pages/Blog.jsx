@@ -2,6 +2,7 @@ import React, { useRef, useState, useEffect, useCallback } from "react";
 import "./Blog.css";
 import BlogOrbit from "../components/BlogOrbit";
 import { useIsMobile } from "../hooks/useIsMobile";
+import { preloaderOpening } from "../lib/preloader";
 import './BlogSplash.css';
 
 export const blogData = [
@@ -289,8 +290,15 @@ export default function Blog() {
       exiting: ["done", SPLASH_EXIT],
     }[phase];
     if (!next) return;
-    const t = setTimeout(() => setPhase(next[0]), next[1]);
-    return () => clearTimeout(t);
+    let t;
+    let cancelled = false;
+    preloaderOpening.then(() => {
+      if (!cancelled) t = setTimeout(() => setPhase(next[0]), next[1]);
+    });
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
   }, [phase]);
 
   // No scrolling under the splash, so the title can't drift away from it

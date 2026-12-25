@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useScrollStore } from '../../store/useScrollStore';
 import { useIsMobile } from '../../hooks/useIsMobile';
+import { preloaderOpening } from '../../lib/preloader';
 import RotatingText from '../RotatingText';
 import ImpactJourney from './ImpactJourney';
 import './HeroPhase.css';
@@ -35,7 +36,8 @@ const HeroPhase = () => {
       // The glass and the sticker appear together, once both are ready
       const art = mobileArtRef.current;
       const show = () => art.classList.add('is-ready');
-      Promise.all([...art.querySelectorAll('img')].map((img) => img.decode())).then(show, show);
+      const decoded = Promise.all([...art.querySelectorAll('img')].map((img) => img.decode())).catch(() => {});
+      Promise.all([decoded, preloaderOpening]).then(show);
       return;
     }
 
@@ -44,7 +46,7 @@ const HeroPhase = () => {
 
     // Everything overlaps, so the full hero is on screen in about a second
     const ease = 'power2.out';
-    gsap.timeline()
+    const opening = gsap.timeline({ paused: true })
       .to(textBlockRef.current, { opacity: 1, x: 0, duration: 0.5, ease }, 0)
       .to(topFlagRef.current, { opacity: 1, scale: 1, duration: 0.5, ease }, 0.1)
       .to(['.impact-header', '.impact-path'], { opacity: 1, duration: 0.4, ease }, 0.2)
@@ -53,11 +55,12 @@ const HeroPhase = () => {
 
     // Large artwork fades in once decoded, so it never pops in half-loaded
     let cancelled = false;
+    preloaderOpening.then(() => { if (!cancelled) opening.play(); });
     const revealImage = (img, vars) => {
       const show = () => {
         if (!cancelled) gsap.to(img, { opacity: 1, duration: 0.5, ease, ...vars });
       };
-      img.decode().then(show, show);
+      Promise.all([img.decode().catch(() => {}), preloaderOpening]).then(show);
     };
     revealImage(ieeeWieTextRef.current, { y: 0 });
     revealImage(bgGlass1Ref.current);
