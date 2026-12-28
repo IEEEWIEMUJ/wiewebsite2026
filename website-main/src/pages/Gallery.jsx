@@ -98,7 +98,30 @@ export const galleryPhotos = [
   { id: 74, src: '/Gallery/IMG-74.webp', cat: 'moments', caption: 'One Team, One Journey', description: 'The newly appointed Executive Committee, ready to embark on a new journey together.' },
   { id: 75, src: '/Gallery/IMG-75.webp', cat: 'moments', caption: 'The Final Page, But Never the End of the Memories', description: 'Last day of the tenure' },
   { id: 76, src: '/Gallery/img-76.webp', cat: 'group-photo', caption: 'What Began With Introductions Ends With Unforgettable Memories', description: 'Last group photo of the tenure' },
-  { id: 77, src: '/Gallery/img-77.webp', cat: 'reeti-riwaz', caption: 'A Glimpse of Tradition', description: 'Team photo of Reeti-Riwaz' }
+  { id: 77, src: '/Gallery/img-77.webp', cat: 'reeti-riwaz', caption: 'A Glimpse of Tradition', description: 'Team photo of Reeti-Riwaz' },
+  { id: 78, src: '/Gallery/IMG-78.webp', cat: 'moments', caption: 'Ideas in the Room', description: 'Brandit' },
+  { id: 79, src: '/Gallery/IMG-79.webp', cat: 'moments', caption: 'Pitch Perfect', description: 'Brandit' },
+  { id: 80, src: '/Gallery/IMG-80.webp', cat: 'fun-moments', caption: 'Cheers to Us', description: 'Brandit' },
+  { id: 81, src: '/Gallery/IMG-81.webp', cat: 'group-photo', caption: 'The Brandit Family', description: 'Brandit' },
+  { id: 82, src: '/Gallery/IMG-82.webp', cat: 'group-photo', caption: 'The Genesis Crew', description: 'Genesis' },
+  { id: 83, src: '/Gallery/IMG-83.webp', cat: 'moments', caption: 'Genesis Begins', description: 'Genesis' },
+  { id: 84, src: '/Gallery/IMG-84.webp', cat: 'moments', caption: 'A Full House', description: 'Genesis' },
+  { id: 85, src: '/Gallery/IMG-85.webp', cat: 'moments', caption: 'Sharing Knowledge', description: 'Educational drive' },
+  { id: 86, src: '/Gallery/IMG-86.webp', cat: 'moments', caption: 'Little Learners', description: 'Educational drive' },
+  { id: 87, src: '/Gallery/IMG-87.webp', cat: 'moments', caption: 'Future Engineers', description: 'Educational drive' },
+  { id: 88, src: '/Gallery/IMG-88.webp', cat: 'group-photo', caption: 'Purple Pride', description: 'Brandit' },
+  { id: 89, src: '/Gallery/IMG-89.webp', cat: 'group-photo', caption: 'Merch Day Smiles', description: 'Merch distribution' },
+  { id: 90, src: '/Gallery/IMG-90.webp', cat: 'group-photo', caption: 'Summit Family', description: 'CC Summit' },
+  { id: 91, src: '/Gallery/IMG-91.webp', cat: 'fun-moments', caption: 'Golden Hour Gang', description: 'Techrace' },
+  { id: 92, src: '/Gallery/IMG-92.webp', cat: 'group-photo', caption: 'Race Day Ready', description: 'Techrace' },
+  { id: 93, src: '/Gallery/IMG-93.webp', cat: 'reeti-riwaz', caption: 'Dandiya Nights', description: 'Dandiya' },
+  { id: 94, src: '/Gallery/IMG-94.webp', cat: 'reeti-riwaz', caption: 'Twirl Together', description: 'Dandiya' },
+  { id: 95, src: '/Gallery/IMG-95.webp', cat: 'moments', caption: 'Lights IEEE Action', description: 'Flex drop' },
+  { id: 96, src: '/Gallery/IMG-96.webp', cat: 'moments', caption: 'The Flex Drop', description: 'Flex drop' },
+  { id: 97, src: '/Gallery/IMG-97.webp', cat: 'fun-moments', caption: 'Behind the Scenes', description: 'Bts n fun' },
+  { id: 98, src: '/Gallery/IMG-98.webp', cat: 'fun-moments', caption: 'Midnight Memories', description: 'Bts n fun' },
+  { id: 99, src: '/Gallery/IMG-99.webp', cat: 'cc-summit', caption: 'Andaaz-e-IEEE', description: 'CC Summit' },
+  { id: 100, src: '/Gallery/IMG-100.webp', cat: 'cc-summit', caption: 'Spotlight Smiles', description: 'CC Summit' }
 ];
 
 
@@ -121,7 +144,7 @@ const wallPhotos = WALL_IDS
   .map((p) => ({ id: p.id, src: thumbSrc(p.src), ratio: ratioOf(p) ?? 4 / 3 }))
 
 // Shown two columns wide. Each needs a 1400px copy in /Gallery/thumbs/large/
-const FEATURED_IDS = new Set([1, 9, 24, 28, 37, 44, 48, 57, 67, 73])
+const FEATURED_IDS = new Set([1, 9, 24, 28, 37, 44, 48, 57, 67, 73, 81, 82, 96])
 const largeSrc = (src) => src.replace('/Gallery/', '/Gallery/thumbs/large/')
 
 const onScreen = (box) => box.bottom > 0 && box.top < window.innerHeight
