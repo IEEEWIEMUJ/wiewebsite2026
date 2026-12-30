@@ -14,7 +14,7 @@
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 55s linear infinite;
+  animation: marquee-scroll calc(var(--photos, 11) * 5s) linear infinite; /* same speed however many photos */
   will-change: transform;
 }
 
@@ -28,6 +28,7 @@
 
 .marquee-item {
   position: relative;
+  content-visibility: auto; /* photos far off to the side are not drawn */
   flex: none;
   height: var(--row);
   margin-right: 20px;
@@ -104,7 +105,7 @@
   }
 
   .marquee-track {
-    animation-duration: 45s;
+    animation-duration: calc(var(--photos, 11) * 4.1s);
   }
 }
 

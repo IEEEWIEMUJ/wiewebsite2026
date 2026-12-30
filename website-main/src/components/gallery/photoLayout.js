@@ -1,5 +1,7 @@
 const GAP = 18;
 const MAX_ADJUST = 0.05; // how far a photo's height may shift to line columns up
+const MAX_END_ADJUST = 0.12; // a little more is allowed to give the grid a straight bottom edge
+const LAST_PHOTOS = 7; // how many closing photos may swap columns for that edge
 
 const columnsFor = (width) => {
   if (window.innerWidth <= 640) return 2;
@@ -8,13 +10,37 @@ const columnsFor = (width) => {
 };
 
 /**
+ * Lays the photos out. When the bottom edge can't be made straight, it tries again with some
+ * of the wide photos at normal size, then with one column fewer, and keeps the first version
+ * that works (or the closest).
+ */
+export function layoutPhotos(photos, width) {
+  const wideIds = photos.filter((photo) => photo.featured).map((photo) => photo.id).slice(-4);
+  // Every way of shrinking some of the last four wide photos, fewest first
+  const versions = Array.from({ length: 2 ** wideIds.length }, (_, bits) => wideIds.filter((_, i) => bits & (1 << i)))
+    .sort((a, b) => a.length - b.length);
+  const most = columnsFor(width);
+  let best = null;
+  for (const count of most > 3 ? [most, most - 1] : [most]) {
+    for (const shrunk of versions) {
+      const version = photos.map((photo) => (shrunk.includes(photo.id) ? { ...photo, featured: false } : photo));
+      if (shrunk.length && !version.some((photo) => photo.featured)) continue; // keep a wide opener
+      const result = arrange(version, width, count);
+      if (!best || result.stretch < best.stretch) best = result;
+      if (best.stretch <= MAX_END_ADJUST) return best;
+    }
+  }
+  return best;
+}
+
+/**
  * Places photos in columns, with featured ones two columns wide.
  * A featured photo waits until two neighbouring columns are almost level; the photos above it
  * then share out the small difference, so nothing is left blank and nothing is visibly cropped.
- * `photos` is [{ id, ratio, featured }]. Returns { boxes: Map(id -> { left, top, width, height, wide }), height }.
+ * The last photos are shared out the same way, so the grid ends in a straight line.
+ * `photos` is [{ id, ratio, featured }]. Returns { boxes: Map(id -> { left, top, width, height, wide }), height, stretch }.
  */
-export function layoutPhotos(photos, width) {
-  const count = columnsFor(width);
+function arrange(photos, width, count) {
   const gap = count === 2 ? 12 : GAP;
   const columnWidth = (width - gap * (count - 1)) / count;
   const boxes = new Map();
@@ -83,6 +109,59 @@ export function layoutPhotos(photos, width) {
     return true;
   };
 
+  // Straightens the bottom edge: tries the closing photos in every column, keeps the most even
+  // split, and lets each column grow or shrink the last bit. Returns the largest change needed.
+  const finish = () => {
+    const loose = columns.flatMap((column) => column.run).sort((a, b) => a.top - b.top).slice(-LAST_PHOTOS);
+    const fixed = columns.map((column) => column.run.filter((box) => !loose.includes(box)));
+    const heights = fixed.map((run) => run.reduce((sum, box) => sum + box.height, 0));
+    const bottoms = columns.map((column, i) => column.start + heights[i] + fixed[i].length * gap);
+
+    let best = null;
+    const chosen = [];
+    const score = () => {
+      // The edge that asks the same relative change of the column furthest above and furthest below
+      let edge = bottoms.reduce((sum, bottom) => sum + bottom, 0) / count;
+      const rigid = heights.findIndex((height) => height < 1); // under a wide photo, nothing to stretch
+      if (rigid >= 0) edge = bottoms[rigid];
+      const change = Math.max(...bottoms.map((bottom, i) => {
+        const difference = Math.abs(edge - bottom);
+        if (difference < 0.5) return 0;
+        return heights[i] < 1 ? Infinity : difference / heights[i];
+      }));
+      if (!best || change < best.change) best = { change, edge, split: [...chosen] };
+    };
+    const tryFrom = (index) => {
+      if (index === loose.length) {
+        score();
+        return;
+      }
+      const { height } = loose[index];
+      for (let i = 0; i < count; i++) {
+        heights[i] += height;
+        bottoms[i] += height + gap;
+        chosen[index] = i;
+        tryFrom(index + 1);
+        heights[i] -= height;
+        bottoms[i] -= height + gap;
+      }
+    };
+    tryFrom(0);
+
+    if (!Number.isFinite(best.change)) return best.change;
+    const limit = Math.min(best.change, MAX_END_ADJUST);
+    columns.forEach((column, i) => {
+      column.run = [...fixed[i], ...loose.filter((_, k) => best.split[k] === i)];
+      column.run.forEach((box) => { box.left = i * (columnWidth + gap); });
+      const height = photoHeight(column);
+      column.bottom = column.start + height + column.run.length * gap;
+      const move = Math.max(-limit * height, Math.min(limit * height, best.edge - column.bottom));
+      levelTo(column, column.bottom + move);
+      column.bottom += move;
+    });
+    return best.change;
+  };
+
   // Every filter opens with a wide photo, when it has one
   const cover = photos.find((photo) => photo.featured);
   if (cover) placeWide(cover);
@@ -98,5 +177,6 @@ export function layoutPhotos(photos, width) {
     if (!placeWide(photo)) placeSingle(photo);
   });
 
-  return { boxes, height: Math.max(...columns.map((c) => c.bottom)) - gap };
+  const stretch = finish();
+  return { boxes, height: Math.max(...columns.map((c) => c.bottom)) - gap, stretch };
 }

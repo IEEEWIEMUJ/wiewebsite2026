@@ -5,7 +5,7 @@ import '../mainButton.css';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useScrollStore } from '../../store/useScrollStore';
-import { galleryPhotos, thumbSrc, viewSrc } from '../../pages/Gallery';
+import { galleryPhotos, thumbSrc, thumbSet, viewSrc } from '../../pages/Gallery';
 
 // Filter for "Fun Moments" category (cat: 'fun-moments')
 const funMomentsPhotos = galleryPhotos.filter(photo => photo.cat === 'fun-moments');
@@ -50,7 +50,7 @@ const GalleryPhase = () => {
       </div>
 
       <div ref={galleryRef} className="w-full relative pointer-events-auto flex flex-col items-center">
-        <MarqueeGallery photos={funMomentsPhotos} thumbSrc={thumbSrc} viewSrc={viewSrc} />
+        <MarqueeGallery photos={funMomentsPhotos} thumbSrc={thumbSrc} thumbSet={thumbSet} viewSrc={viewSrc} />
         <Link
           to="/gallery"
           className="main-button mt-5"

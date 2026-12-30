@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { startTransition, useEffect, useMemo, useRef, useState } from 'react';
 import CoreCard from './CoreCard';
 import { hoverLight } from '../hoverLight';
 import './team.css';
@@ -6,6 +6,7 @@ import './team.css';
 const MIN_SLIDES = 12; // enough copies that a card never crosses the screen when the row wraps round
 const HEAD_HOLD = 2.5; // seconds the Head stays in the centre
 const HOLD = 2; // seconds for everyone else
+const SPARE = 2; // cards kept ready beyond the visible ones, as a drag moves two at most
 const DRAG_START = 6; // px of movement before a press counts as a drag
 
 const rank = ({ designation }) => {
@@ -155,7 +156,7 @@ function Slider({ department, members, headIndex }) {
               onClick={d === 0 ? undefined : () => move(d)}
             >
               <div inert={d !== 0}>
-                <CoreCard member={member} />
+                {Math.abs(d) <= reach + SPARE && <CoreCard member={member} />}
               </div>
             </div>
           );
@@ -198,7 +199,7 @@ export default function DepartmentCarousel({ dept }) {
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
-      setNear(true);
+      startTransition(() => setNear(true)); // in small steps, so scrolling stays smooth
       observer.disconnect();
     }, { rootMargin: '900px 0px' });
     observer.observe(sectionRef.current);

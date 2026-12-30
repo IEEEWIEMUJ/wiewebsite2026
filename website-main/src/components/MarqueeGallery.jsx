@@ -6,11 +6,11 @@ import './MarqueeGallery.css';
 
 const ratioOf = (photo) => photoRatios[photo.id] ?? 1.333;
 
-function Row({ photos, reverse, thumbSrc, onOpen }) {
+function Row({ photos, reverse, thumbSrc, thumbSet, onOpen }) {
   // The copies keep the loop seamless on wide screens; only the first is for keyboards and screen readers
   return (
     <div className={`marquee-row${reverse ? ' reverse' : ''}`}>
-      <div className="marquee-track">
+      <div className="marquee-track" style={{ '--photos': photos.length }}>
         {[0, 1, 2].map((copy) => photos.map((photo) => (
           <button
             key={`${copy}-${photo.id}`}
@@ -23,7 +23,15 @@ function Row({ photos, reverse, thumbSrc, onOpen }) {
             tabIndex={copy > 0 ? -1 : 0}
             onClick={(event) => onOpen(photo, event.currentTarget)}
           >
-            <img src={thumbSrc(photo.src)} alt="" loading="lazy" decoding="async" draggable="false" />
+            <img
+              sizes={`(max-width: 767px) ${Math.round(170 * ratioOf(photo))}px, calc(clamp(150px, 25vh, 300px) * ${ratioOf(photo)})`}
+              srcSet={thumbSet(photo.src)}
+              src={thumbSrc(photo.src)}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              draggable="false"
+            />
             <span className="marquee-name">{photo.caption}</span>
           </button>
         )))}
@@ -33,7 +41,7 @@ function Row({ photos, reverse, thumbSrc, onOpen }) {
 }
 
 /** Two rows of photos gliding in opposite directions. A click opens the full-screen viewer. */
-export default function MarqueeGallery({ photos, thumbSrc, viewSrc }) {
+export default function MarqueeGallery({ photos, thumbSrc, thumbSet, viewSrc }) {
   const [openIndex, setOpenIndex] = useState(null);
   const containerRef = useRef(null);
   const clickedRef = useRef(null);
@@ -56,8 +64,8 @@ export default function MarqueeGallery({ photos, thumbSrc, viewSrc }) {
 
   return (
     <div ref={containerRef} className={`marquee-container${openIndex !== null ? ' is-paused' : ''}`}>
-      <Row photos={photos.slice(0, half)} thumbSrc={thumbSrc} onOpen={open} />
-      <Row photos={photos.slice(half)} reverse thumbSrc={thumbSrc} onOpen={open} />
+      <Row photos={photos.slice(0, half)} thumbSrc={thumbSrc} thumbSet={thumbSet} onOpen={open} />
+      <Row photos={photos.slice(half)} reverse thumbSrc={thumbSrc} thumbSet={thumbSet} onOpen={open} />
       {openIndex !== null && (
         <GalleryLightbox
           photos={photos}

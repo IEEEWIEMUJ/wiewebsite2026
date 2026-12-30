@@ -7,7 +7,6 @@
 }
 
 .g-stage {
-  --reveal: 0;
   position: sticky;
   top: 0;
   height: 100vh;
