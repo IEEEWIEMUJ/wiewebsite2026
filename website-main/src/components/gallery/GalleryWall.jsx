@@ -3,9 +3,11 @@ import './GalleryWall.css';
 
 const COPIES = 3; // enough repeats for a seamless loop on tall screens
 
-/** Slanted columns of photos drifting behind the page title. `photos` is [{ id, src, ratio }]. */
+/** Slanted columns of photos drifting behind the page title. `photos` is [{ id, src, srcSet, ratio }]. */
 export default function GalleryWall({ photos, columns }) {
   const wallRef = useRef(null);
+  // Real column width on laptops. Phones ask for less, as the small copy is sharp enough there
+  const sizes = columns > 3 ? `calc(${128 / columns}vw - 13px)` : '150px';
 
   useEffect(() => {
     const wall = wallRef.current;
@@ -21,6 +23,7 @@ export default function GalleryWall({ photos, columns }) {
       left = progress;
       wall.style.opacity = 1 - progress;
       wall.style.visibility = progress === 1 ? 'hidden' : '';
+      wall.classList.toggle('is-away', progress === 1);
       slant.style.transform = `rotate(${-9 * (1 - progress)}deg)`;
     };
     onScroll();
@@ -82,6 +85,8 @@ export default function GalleryWall({ photos, columns }) {
                 {Array.from({ length: COPIES }, (_, copy) => column.map((photo) => (
                   <img
                     key={`${copy}-${photo.id}`}
+                    sizes={sizes}
+                    srcSet={photo.srcSet}
                     src={photo.src}
                     alt=""
                     decoding="async"

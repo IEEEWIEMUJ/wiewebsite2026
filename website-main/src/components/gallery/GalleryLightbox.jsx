@@ -126,7 +126,7 @@ export default function GalleryLightbox({ photos, index, onIndexChange, onClose,
           alt={photo.caption}
           draggable="false"
           // The small copy shows straight away while the full photo downloads
-          style={{ '--ratio': ratio, backgroundImage: `url("${thumbSrc(photo.src)}")` }}
+          style={{ '--ratio': ratio, backgroundImage: `url("${getCard(photo.id)?.querySelector('img')?.currentSrc || thumbSrc(photo.src)}")` }}
         />
       </div>
 

@@ -107,7 +107,7 @@ const BlogsPhase = () => {
                     aria-label={`Read ${blog.title}`}
                   />
                   {/* Background Image */}
-                  <img src={blog.imageSrc} alt={blog.title} className="absolute inset-0 w-full h-full object-cover z-0" />
+                  <img src={`/blog-thumbs${blog.imageSrc}`} srcSet={`/blog-thumbs${blog.imageSrc} 640w, ${blog.imageSrc} 900w`} sizes="480px" decoding="async" alt={blog.title} className="absolute inset-0 w-full h-full object-cover z-0" />
                   
                   {/* Gradient Overlay */}
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0b001a] via-[#0b001a]/60 to-transparent z-10" />

@@ -28,6 +28,8 @@ export default function GalleryHero({ photos, columns }) {
     const canvas = canvasRef.current;
     const title = titleRef.current;
     const ctx = canvas.getContext('2d');
+    // Set one by one: a CSS variable on the stage would restyle every photo in the wall
+    const covers = stage.querySelectorAll('.g-wall__tint, .g-wall__shade, .g-wall__centre');
     let layout = null;
     let shown = -1; // progress currently drawn; eases towards the scroll position
     let frame = 0;
@@ -80,7 +82,8 @@ export default function GalleryHero({ photos, columns }) {
       const x = focusX + (width / 2 - focusX) * centring;
       const y = focusY + (height / 2 - focusY) * centring;
 
-      stage.style.setProperty('--reveal', open.toFixed(3));
+      // Full colour once the title's letters open
+      covers.forEach((cover) => { cover.style.opacity = 1 - open; });
       title.style.opacity = 1 - open;
 
       ctx.setTransform(1, 0, 0, 1, 0, 0);

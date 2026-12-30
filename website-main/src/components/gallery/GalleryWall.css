@@ -34,6 +34,11 @@
   animation-duration: 110s;
 }
 
+/* Scrolled past: nothing left to draw */
+.g-wall.is-away .g-wall__slant {
+  display: none;
+}
+
 .g-wall__track img {
   display: block;
   width: 100%;
@@ -59,7 +64,6 @@
 .g-wall__centre {
   position: absolute;
   inset: 0;
-  opacity: calc(1 - var(--reveal, 0)); /* full colour once the title's letters open */
 }
 
 /* Purple tint and darkening, with a soft opening around the light */
@@ -81,6 +85,15 @@
 /* Keeps the title readable whatever passes behind it */
 .g-wall__centre {
   background: radial-gradient(ellipse 46% 30% at 50% 50%, rgba(10, 0, 28, 0.82), rgba(10, 0, 28, 0.45) 55%, transparent);
+}
+
+/* No mouse, so no light to make room for */
+@media (hover: none) {
+  .g-wall__tint,
+  .g-wall__shade {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 }
 
 @media (max-width: 767px) {

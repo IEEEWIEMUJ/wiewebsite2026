@@ -42,7 +42,7 @@
 
 .g-card.show {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: none;
 }
 
 .g-card.hide {
@@ -97,6 +97,22 @@
 .g-card:hover .g-card-caption,
 .g-card:focus-visible .g-card-caption {
   transform: none;
+}
+
+/* Touch screens: captions never show on the cards, and a plain fade keeps scrolling smooth */
+@media (hover: none) {
+  .g-card {
+    transform: none;
+    transition: opacity 0.5s ease;
+  }
+
+  .g-card img {
+    transition: none;
+  }
+
+  .g-card-overlay {
+    display: none;
+  }
 }
 
 @media (min-width: 768px) {

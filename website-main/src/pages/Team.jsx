@@ -271,15 +271,6 @@ const coreDepartments = [
         "github": ""
       },
       {
-        "id": 49,
-        "name": "Raima Ali",
-        "designation": "Senior Coordinator",
-        "img": "/teams/CC/raima_ali.webp",
-        "instagram": "https://www.instagram.com/raimaali.18",
-        "linkedin": "",
-        "github": ""
-      },
-      {
         "id": 50,
         "name": "Spreha Verma",
         "designation": "Senior Coordinator",
@@ -287,15 +278,6 @@ const coreDepartments = [
         "instagram": "https://www.instagram.com/spiaowo?igsh=MTBhMGIwNWVsODRvMA==",
         "linkedin": "https://www.linkedin.com/in/spreha-verma-017465315?utm_source=share_via&utm_content=profile&utm_medium=member_android",
         "github": ""
-      },
-      {
-        "id": 53,
-        "name": "Yashu Suresh Pandey",
-        "designation": "Senior Coordinator",
-        "img": "/teams/CC/yashu_pandey.webp",
-        "instagram": "https://www.instagram.com/yashu_pandey04/",
-        "linkedin": "https://www.linkedin.com/in/yashu-pandey-9b9685414?utm_source=share_via&utm_content=profile&utm_medium=member_ios",
-        "github": "https://github.com/yashupandey29"
       }
     ]
   },
@@ -319,15 +301,6 @@ const coreDepartments = [
         "instagram": "https://www.instagram.com/akshiiii.ta_07?igsh=MWdybXFrd25qcGxuYQ%3D%3D&utm_source=qr",
         "linkedin": "https://www.linkedin.com/in/akshita-sinha-2aa74b1a7?utm_source=share_via&utm_content=profile&utm_medium=member_ios",
         "github": ""
-      },
-      {
-        "id": 56,
-        "name": "Tanishka Panda",
-        "designation": "Joint Head",
-        "img": "/teams/CC/tanishka_panda.webp",
-        "instagram": "https://www.instagram.com/tanxishka",
-        "linkedin": "https://linkedin.com/in/tanishka-panda",
-        "github": "https://github.com/tanishkapanda18"
       },
       {
         "id": 57,
