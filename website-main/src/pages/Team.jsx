@@ -228,6 +228,15 @@ const coreDepartments = [
         "instagram": "https://www.instagram.com/saininaman_0001?igsh=ZWgzOTZwN3B0M3gx&utm_source=qr",
         "linkedin": "",
         "github": ""
+      },
+      {
+        "id": 84,
+        "name": "Raghav Sachdeva",
+        "designation": "Senior Coordinator",
+        "img": "/teams/CC/raghav_sachdeva.webp",
+        "instagram": "",
+        "linkedin": "",
+        "github": ""
       }
     ]
   },
@@ -342,6 +351,24 @@ const coreDepartments = [
         "instagram": "https://www.instagram.com/vbhvshrma1?igsh=bjlyZTh5Zm05YXdm&utm_source=qr",
         "linkedin": "https://www.linkedin.com/in/vaibhav-sharma-a03025399?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app",
         "github": "https://github.com/vaibhavrsharma01-cell"
+      },
+      {
+        "id": 83,
+        "name": "Dhara Mehta",
+        "designation": "Senior Coordinator",
+        "img": "/teams/CC/dhara_mehta.webp",
+        "instagram": "",
+        "linkedin": "",
+        "github": ""
+      },
+      {
+        "id": 86,
+        "name": "Armaan Kashyap",
+        "designation": "Senior Coordinator",
+        "img": "/teams/CC/armaan_kashyap.webp",
+        "instagram": "",
+        "linkedin": "",
+        "github": ""
       }
     ]
   },
@@ -441,6 +468,15 @@ const coreDepartments = [
         "img": "/teams/CC/presha_gusain.webp",
         "instagram": "https://www.instagram.com/preshagusain__?igsh=aTVidHV5ZDBwam05",
         "linkedin": "https://www.linkedin.com/in/presha-gusain-7198863a6?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+        "github": ""
+      },
+      {
+        "id": 85,
+        "name": "Anshika Dhaka",
+        "designation": "Senior Coordinator",
+        "img": "/teams/CC/anshika_dhaka.webp",
+        "instagram": "",
+        "linkedin": "",
         "github": ""
       }
     ]
